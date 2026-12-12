@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: jump straight into either half of the app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_task"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_add_task">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="doit://add" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="wallet"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_wallet">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.taskmanager.app"
+            android:targetClass="com.taskmanager.app.WalletActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="add_expense"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_add_expense">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.taskmanager.app"
+            android:targetClass="com.taskmanager.app.WalletActivity">
+            <extra android:name="addExpense" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

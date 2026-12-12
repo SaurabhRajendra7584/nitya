@@ -1,0 +1,218 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * Dark is the default theme; every colour below is a semantic role rather than
+ * a literal shade, so the light theme further down only has to restate values,
+ * never re-map components. `useTheme` writes data-theme="light" | "dark" onto
+ * <html> (resolving "system" at runtime), and these are the only two states.
+ *
+ * Never hardcode white/black opacity utilities in components — reach for
+ * content/muted/subtle/faint, line, elevated, pressed instead, or the light
+ * theme silently breaks.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-base: #0b0f19;
+  --color-surface: #131826;
+  --color-surface-hi: #1b2233;
+
+  /* Text, in descending prominence. */
+  --color-content: #f5f6f8;
+  --color-muted: rgb(245 246 248 / 0.72);
+  --color-subtle: rgb(245 246 248 / 0.52);
+  --color-faint: rgb(245 246 248 / 0.38);
+
+  /* Hairlines, fills and overlays. */
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-soft: rgb(255 255 255 / 0.05);
+  --color-elevated: rgb(255 255 255 / 0.04);
+  --color-pressed: rgb(255 255 255 / 0.1);
+  --color-backdrop: rgb(0 0 0 / 0.5);
+  --color-well: rgb(0 0 0 / 0.3);
+  /* Loading placeholders need to read as a shape against --color-surface,
+     which in light mode is white — so this can't just be a tint of it. */
+  --color-skeleton: #1b2233;
+
+  --color-accent-from: #6366f1;
+  --color-accent-to: #22d3ee;
+  /* Accent as text/icon: cyan is unreadable on white, so it shifts in light. */
+  --color-accent-ink: #22d3ee;
+  /* Label sitting on the accent gradient. The gradient doesn't change between
+     themes, so this must NOT follow --color-content. */
+  --color-on-accent: #ffffff;
+
+  --color-safe: #10b981;
+  --color-warn: #f59e0b;
+  --color-danger: #f43f5e;
+}
+
+:root[data-theme='light'] {
+  --color-base: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-surface-hi: #ffffff;
+
+  /* Alphas are higher than the dark theme's on purpose: the same opacity over
+     white lands far lower on contrast than over near-black. These clear
+     4.5:1 (content/muted/subtle) and 3:1 (faint) on --color-surface. */
+  --color-content: #10141f;
+  --color-muted: rgb(16 20 31 / 0.74);
+  --color-subtle: rgb(16 20 31 / 0.62);
+  --color-faint: rgb(16 20 31 / 0.5);
+
+  --color-line: rgb(16 20 31 / 0.12);
+  --color-line-soft: rgb(16 20 31 / 0.07);
+  --color-elevated: rgb(16 20 31 / 0.04);
+  --color-pressed: rgb(16 20 31 / 0.08);
+  --color-backdrop: rgb(16 20 31 / 0.32);
+  --color-well: rgb(16 20 31 / 0.05);
+  --color-skeleton: rgb(16 20 31 / 0.08);
+
+  --color-accent-ink: #4f46e5;
+
+  /* Darkened so status text clears contrast on a white surface. */
+  --color-safe: #047857;
+  --color-warn: #b45309;
+  --color-danger: #be123c;
+}
+
+/*
+ * Category colors are per-category runtime values (any of 12 swatches a
+ * user can assign to any category), not static Tailwind classes, so they
+ * live as plain hex values in src/lib/categoryPalette.ts and are applied
+ * via inline style — not as @theme tokens here.
+ */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-base);
+    color: var(--color-content);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  /* Native inputs (date pickers, spinners) follow the active theme. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-drop-in {
+  animation: drop-in 250ms ease-out both;
+}
+
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+@utility animate-shake {
+  animation: shake 400ms ease-in-out both;
+}
+
+@keyframes progress-indeterminate {
+  /* Starts already partway onto the track — a full off-screen start (-100%)
+     left a truly blank first frame, which on a fast parse could be the only
+     frame ever painted before the stage unmounted. */
+  0% {
+    transform: translateX(-40%) scaleX(0.4);
+  }
+  50% {
+    transform: translateX(50%) scaleX(0.7);
+  }
+  100% {
+    transform: translateX(220%) scaleX(0.4);
+  }
+}
+
+@utility animate-progress-indeterminate {
+  animation: progress-indeterminate 0.9s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@utility animate-pop-in {
+  animation: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drop-in,
+  .animate-shake,
+  .animate-progress-indeterminate,
+  .animate-pop-in {
+    animation: none;
+  }
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* For a horizontally-scrolling chip row — the scroll still works, just
+   without a visible bar cluttering a small phone screen. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

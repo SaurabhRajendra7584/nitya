@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">TaskManager</string>
+    <string name="app_name">Do-It</string>
+    <string name="shortcut_add_task">New task</string>
+    <string name="shortcut_wallet">Wallet</string>
+    <string name="shortcut_add_expense">Add expense</string>
+    <string name="widget_description">Today\'s tasks at a glance, with quick add.</string>
 </resources>

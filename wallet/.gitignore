@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dev-dist
+*.local
+
+# Android / APK build
+# The keystore and its passwords are secrets, and they're also the only way to
+# ship an update that installs over an already-installed app — back them up
+# somewhere safe rather than relying on this checkout.
+expenses-release.keystore
+android/keystore.properties
+android/local.properties
+android/build
+android/app/build
+android/.gradle
+android/capacitor-cordova-android-plugins
+release
+assets
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

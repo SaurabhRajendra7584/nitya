@@ -107,9 +107,38 @@ android {
     }
 }
 
+/**
+ * Wallet (expense tracker): a web app living in /wallet. Its production build
+ * is written into src/main/assets/wallet and served by WalletActivity, so
+ * every APK build picks up the latest wallet code automatically.
+ */
+def walletDir = file("../../wallet")
+tasks.register("buildWallet", Exec) {
+    description = "Builds the Wallet web app into the APK's assets."
+    workingDir walletDir
+    inputs.dir(file("../../wallet/src"))
+    inputs.dir(file("../../wallet/public"))
+    inputs.files(
+        file("../../wallet/index.html"),
+        file("../../wallet/package.json"),
+        file("../../wallet/vite.config.ts"),
+        file("../../wallet/.env.native")
+    )
+    outputs.dir(file("src/main/assets/wallet"))
+    if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+        commandLine "cmd", "/c", "npm", "run", "build:embedded"
+    } else {
+        commandLine "npm", "run", "build:embedded"
+    }
+}
+tasks.named("preBuild") { dependsOn("buildWallet") }
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+
+    // WalletActivity uses enableEdgeToEdge/SystemBarStyle (1.8+); appcompat 1.7.0 only brings 1.7.0.
+    implementation("androidx.activity:activity:1.10.1")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
