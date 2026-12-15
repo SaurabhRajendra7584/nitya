@@ -44,7 +44,7 @@
             android:background="@drawable/widget_add_bg" />
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/row0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:visibility="gone">
+    <LinearLayout android:id="@+id/row0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
         <ImageView android:id="@+id/bar0" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="10dp" android:contentDescription="@null" android:background="#4F8EF7" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/title0" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F6F8" android:textSize="14sp" android:textStyle="bold" />
@@ -52,7 +52,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:visibility="gone">
+    <LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
         <ImageView android:id="@+id/bar1" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="10dp" android:contentDescription="@null" android:background="#4F8EF7" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/title1" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F6F8" android:textSize="14sp" android:textStyle="bold" />
@@ -60,7 +60,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:visibility="gone">
+    <LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
         <ImageView android:id="@+id/bar2" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="10dp" android:contentDescription="@null" android:background="#4F8EF7" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/title2" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F6F8" android:textSize="14sp" android:textStyle="bold" />
@@ -68,7 +68,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:visibility="gone">
+    <LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
         <ImageView android:id="@+id/bar3" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="10dp" android:contentDescription="@null" android:background="#4F8EF7" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/title3" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F6F8" android:textSize="14sp" android:textStyle="bold" />
@@ -76,7 +76,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/row4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:visibility="gone">
+    <LinearLayout android:id="@+id/row4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
         <ImageView android:id="@+id/bar4" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="10dp" android:contentDescription="@null" android:background="#4F8EF7" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/title4" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F6F8" android:textSize="14sp" android:textStyle="bold" />

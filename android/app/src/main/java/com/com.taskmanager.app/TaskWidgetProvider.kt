@@ -10,6 +10,11 @@ import android.graphics.Color
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -54,7 +59,31 @@ class TaskWidgetProvider : AppWidgetProvider() {
           else -> Color.parseColor("#4FCB8B")
         }
 
+    // Recomputed on every redraw so "Today 6 PM" / "Overdue" never go stale between app opens.
+    private fun dueLabel(dueAt: Long, now: Long): String {
+      val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(dueAt))
+      val startOfToday =
+          Calendar.getInstance()
+              .apply {
+                timeInMillis = now
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+              }
+              .timeInMillis
+      val dayMs = 86_400_000L
+      val dayDiff = Math.floorDiv(dueAt - startOfToday, dayMs)
+      return when {
+        dueAt < now -> if (dayDiff < 0) "Overdue" else "Overdue · $time"
+        dayDiff == 0L -> "Today $time"
+        dayDiff == 1L -> "Tomorrow $time"
+        else -> "${SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(dueAt))} $time"
+      }
+    }
+
     fun build(context: Context): RemoteViews {
+      val now = System.currentTimeMillis()
       val views = RemoteViews(context.packageName, R.layout.widget_tasks)
       views.setOnClickPendingIntent(R.id.widget_root, openApp(context, "doit://today", 1))
       views.setOnClickPendingIntent(R.id.widget_add, openApp(context, "doit://add", 2))
@@ -78,11 +107,12 @@ class TaskWidgetProvider : AppWidgetProvider() {
           val item = items.getJSONObject(i)
           views.setViewVisibility(ids[0], View.VISIBLE)
           views.setTextViewText(ids[1], item.optString("title"))
-          views.setTextViewText(ids[2], item.optString("due"))
+          val dueAt = item.optLong("dueAt", 0L)
+          val overdue = if (dueAt > 0L) dueAt < now else item.optBoolean("overdue")
+          views.setTextViewText(
+              ids[2], if (dueAt > 0L) dueLabel(dueAt, now) else item.optString("due"))
           views.setTextColor(
-              ids[2],
-              if (item.optBoolean("overdue")) Color.parseColor("#F76E6E")
-              else Color.parseColor("#9AA1AC"))
+              ids[2], if (overdue) Color.parseColor("#F76E6E") else Color.parseColor("#9AA1AC"))
           views.setInt(ids[3], "setBackgroundColor", priorityColor(item.optString("priority")))
           views.setOnClickPendingIntent(
               ids[0], openApp(context, "doit://task/${item.optInt("id")}", 10 + i))

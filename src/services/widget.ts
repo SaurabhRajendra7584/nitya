@@ -10,7 +10,8 @@ const native: WidgetNative | undefined = NativeModules.TaskWidget;
 export interface WidgetItem {
   id: number;
   title: string;
-  due: string; // preformatted, e.g. "Today 6:00 PM" / "Overdue"
+  due: string; // preformatted fallback, e.g. "Today 6:00 PM" / "Overdue"
+  dueAt: number; // epoch ms, 0 when pinned without a due date; lets the widget re-label itself
   priority: 'low' | 'medium' | 'high';
   overdue: boolean;
 }
@@ -62,7 +63,14 @@ export async function syncWidget(): Promise<void> {
 
     const items: WidgetItem[] = relevant.slice(0, 6).map(t => {
       const d = t.dueDate ? formatDue(new Date(t.dueDate), now) : {label: 'Pinned', overdue: false};
-      return {id: t.id, title: t.title, due: d.label, priority: t.priority, overdue: d.overdue};
+      return {
+        id: t.id,
+        title: t.title,
+        due: d.label,
+        dueAt: t.dueDate ? new Date(t.dueDate).getTime() : 0,
+        priority: t.priority,
+        overdue: d.overdue,
+      };
     });
 
     await native.update(
