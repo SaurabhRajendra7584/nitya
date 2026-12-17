@@ -4,12 +4,15 @@ import clsx from 'clsx'
 import { CategoryPicker } from '../../categories/components/CategoryPicker'
 import { useCategories } from '../../categories/hooks/useCategories'
 import { AccountPicker } from '../../accounts/components/AccountPicker'
+import { PaymentModePicker } from '../../expenses/components/PaymentModePicker'
 import { useActiveAccounts, usePreferences } from '../../accounts/hooks/useAccounts'
 import {
   createRecurringRule,
   deleteRecurringRule,
+  restoreRecurringRule,
   updateRecurringRule,
 } from '../../../db/repositories/recurring'
+import { showNotice } from '../../../lib/notice'
 import { toEditableAmount, toMinor } from '../../../lib/currency'
 import { todayKey } from '../../../lib/dates'
 import { deriveAnchors } from '../../../lib/recurrence'
@@ -20,6 +23,7 @@ import {
 } from '../../../lib/validate'
 import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
 import type { RecurringFrequency, RecurringRule } from '../../../types'
+import { DateField } from '../../../components/ui/DateField'
 
 const FREQUENCIES: Array<{ value: RecurringFrequency; label: string }> = [
   { value: 'monthly', label: 'Monthly' },
@@ -32,6 +36,7 @@ function initialForm(rule: RecurringRule | undefined): RecurringFormValues {
       label: '',
       amount: '',
       categoryId: null,
+      paymentMode: null,
       frequency: 'monthly',
       interval: '1',
       startDate: todayKey(),
@@ -45,6 +50,7 @@ function initialForm(rule: RecurringRule | undefined): RecurringFormValues {
     label: rule.label,
     amount: toEditableAmount(rule.templateAmountMinor),
     categoryId: rule.templateCategoryId,
+    paymentMode: rule.templatePaymentMode ?? null,
     frequency: rule.frequency,
     interval: String(rule.interval),
     startDate: rule.startDate,
@@ -97,6 +103,7 @@ export function RecurringRuleFormSheet({
         label: form.label.trim(),
         templateCategoryId: form.categoryId!,
         templateAccountId: resolvedAccountId,
+        templatePaymentMode: form.paymentMode,
         templateAmountMinor: toMinor(form.amount),
         templateNotes: form.notes,
         templateTags: form.tags
@@ -137,18 +144,25 @@ export function RecurringRuleFormSheet({
 
   async function handleDelete() {
     if (!rule) return
-    if (
-      !window.confirm(
-        `Delete "${rule.label}"? Expenses it already logged are kept — only the schedule is removed.`,
-      )
-    ) {
-      return
-    }
 
     setIsSaving(true)
     try {
-      await deleteRecurringRule(rule.id)
+      const removed = await deleteRecurringRule(rule.id)
       onClose()
+      if (removed) {
+        showNotice({
+          // Says what survives, since the confirm dialog that used to explain it is gone.
+          message: `Deleted ${removed.rule.label} · logged expenses kept`,
+          action: {
+            label: 'Undo',
+            run: () => {
+              restoreRecurringRule(removed).catch(() =>
+                showNotice({ message: 'Could not restore that recurring expense.', tone: 'warning' }),
+              )
+            },
+          },
+        })
+      }
     } catch {
       setSaveError('Could not delete this recurring expense. Try again.')
     } finally {
@@ -227,6 +241,14 @@ export function RecurringRuleFormSheet({
           </div>
 
           <div>
+            <label className="mb-1.5 block text-xs font-medium text-subtle">Payment mode</label>
+            <PaymentModePicker
+              value={form.paymentMode}
+              onChange={(paymentMode) => update('paymentMode', paymentMode)}
+            />
+          </div>
+
+          <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Repeats</label>
             <div className="flex gap-2">
               {FREQUENCIES.map((option) => (
@@ -271,11 +293,9 @@ export function RecurringRuleFormSheet({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-subtle">Starts</label>
-              <input
-                type="date"
+              <DateField
                 value={form.startDate}
                 onChange={(event) => update('startDate', event.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
               />
               {errors.startDate && (
                 <p className="mt-1.5 text-xs text-danger">{errors.startDate}</p>
@@ -286,11 +306,10 @@ export function RecurringRuleFormSheet({
               <label className="mb-1.5 block text-xs font-medium text-subtle">
                 Ends <span className="text-faint">(optional)</span>
               </label>
-              <input
-                type="date"
+              <DateField
+ clearable
                 value={form.endDate}
                 onChange={(event) => update('endDate', event.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
               />
               {errors.endDate && <p className="mt-1.5 text-xs text-danger">{errors.endDate}</p>}
             </div>

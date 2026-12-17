@@ -61,3 +61,6 @@ jest.mock('react-native-screens', () => {
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default,
 );
+
+// react-native-webview needs its native module; the editor screen is never rendered in the smoke test.
+jest.mock('react-native-webview', () => ({WebView: 'WebView'}));

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Do-It – Clean Light Minimal mockup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#F6F7F9; --surface:#FFFFFF; --alt:#EEF0F4; --border:#E4E7EC;
+  --text:#111827; --muted:#6B7280; --faint:#9CA3AF;
+  --accent:#4F46E5; --accent-soft:#EEF0FF; --on-accent:#fff;
+  --low:#16A34A; --med:#D97706; --high:#DC2626;
+  --low-bg:#E8F7EE; --med-bg:#FDF3E1; --high-bg:#FDEBEB;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 12px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#D9DCE3;color:var(--text);padding:32px 16px 60px}
+h1{font-size:22px;text-align:center}
+.sub{text-align:center;color:#555;font-size:14px;margin:6px 0 28px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.cap{text-align:center;font-weight:700;font-size:13px;margin-bottom:10px;color:#333}
+.phone{width:340px;height:700px;background:var(--bg);border-radius:36px;border:8px solid #111;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.status{height:28px;display:flex;justify-content:space-between;padding:8px 20px 0;font-size:11px;font-weight:600}
+.scroll{flex:1;overflow:hidden;padding:8px 18px 0;position:relative}
+.hello{font-size:13px;color:var(--muted);font-weight:500}
+.title{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.avatar{width:38px;height:38px;border-radius:19px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px}
+.progress{margin-top:16px;background:var(--accent);color:#fff;border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:16px}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(#fff 0 68%,rgba(255,255,255,.28) 0);display:grid;place-items:center;flex:none}
+.ring i{width:44px;height:44px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.progress b{display:block;font-size:16px}
+.progress span{font-size:12px;opacity:.85}
+.chips{display:flex;gap:8px;margin:16px 0 4px;overflow:hidden}
+.chip{padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--text);color:#fff;border-color:var(--text)}
+.sec{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--faint);margin:16px 0 8px}
+.card{background:var(--surface);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex:none;margin-top:1px;display:grid;place-items:center}
+.check.done{background:var(--accent);border-color:var(--accent)}
+.check.done svg{width:12px;height:12px;stroke:#fff}
+.card h4{font-size:15px;font-weight:650;line-height:1.3}
+.card.dn h4{text-decoration:line-through;color:var(--faint)}
+.meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.p-high{background:var(--high-bg);color:var(--high)} .p-med{background:var(--med-bg);color:var(--med)} .p-low{background:var(--low-bg);color:var(--low)}
+.p-n{background:var(--alt);color:var(--muted)}
+.due{font-size:11.5px;color:var(--muted);font-weight:500}
+.due.late{color:var(--high);font-weight:700}
+.fab{position:absolute;right:18px;bottom:92px;width:56px;height:56px;border-radius:20px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(79,70,229,.4)}
+.fab svg{width:26px;height:26px;stroke:#fff}
+.tabs{position:absolute;left:14px;right:14px;bottom:14px;height:62px;background:var(--surface);border-radius:24px;box-shadow:0 6px 24px rgba(16,24,40,.14);display:flex;padding:6px}
+.tab{flex:1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--faint)}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--accent-soft);color:var(--accent)}
+.stat{display:flex;gap:10px;margin-top:14px}
+.stat div{flex:1;background:var(--surface);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.stat small{font-size:11px;color:var(--muted);font-weight:600}
+.stat b{display:block;font-size:20px;margin-top:2px}
+.amt{font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--alt);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800;font-size:13px}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.tx:last-child{border:0}
+.tx b{font-size:14px;display:block}.tx small{font-size:11.5px;color:var(--muted)}
+.tx em{margin-left:auto;font-style:normal;font-weight:750;font-size:14px}
+.note{background:var(--surface);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.note h4{font-size:15px;font-weight:700}.note p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.note .t{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-weight:600;margin-bottom:6px}
+.prompt{background:var(--accent-soft);border-radius:18px;padding:14px;margin-top:14px}
+.prompt small{color:var(--accent);font-weight:800;font-size:11px;letter-spacing:.6px}
+.prompt p{font-size:14px;margin-top:4px;font-weight:550}
+.editor{padding:0 22px;font-size:15px;line-height:1.65}
+.editor img{display:block;width:70%;height:90px;border-radius:12px;background:linear-gradient(135deg,#C7D2FE,#FBCFE8);margin:10px auto;outline:2px solid var(--accent)}
+.tbar{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);height:54px;display:flex;align-items:center;justify-content:space-around;font-size:16px;font-weight:700;color:var(--text)}
+.tbar .a{color:var(--accent)}
+.form label{font-size:11px;font-weight:800;color:var(--faint);letter-spacing:.7px;display:block;margin:16px 0 6px}
+.input{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:15px}
+.seg{display:flex;gap:8px}.seg div{flex:1;text-align:center;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted)}
+.seg .on{background:var(--high-bg);color:var(--high);border-color:var(--high)}
+.btn{position:absolute;left:18px;right:18px;bottom:20px;background:var(--accent);color:#fff;text-align:center;padding:15px;border-radius:18px;font-weight:800;font-size:15px}
+.legend{max-width:900px;margin:36px auto 0;background:#fff;border-radius:18px;padding:22px 26px;font-size:14px;line-height:1.7;box-shadow:var(--shadow)}
+.legend h3{margin-bottom:6px}.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #0001}
+</style>
+</head>
+<body>
+<h1>Do-It &mdash; Clean Light Minimal</h1>
+<div class="sub">Mockup for approval. 5 screens: Home, Add task, Wallet, Scribe list, Scribe editor</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="row">
+
+<!-- HOME -->
+<div><div class="cap">1 &middot; Do-It (Home)</div>
+<div class="phone"><div class="status"><span>9:41</span><span>5G &#9646;&#9646;&#9646;</span></div>
+<div class="scroll">
+  <div class="top"><div><div class="hello">Good morning, Saurabh</div><div class="title">Today</div></div><div class="avatar">SD</div></div>
+  <div class="progress"><div class="ring"><i>68%</i></div><div><b>5 of 8 tasks done</b><span>3 left &middot; 1 overdue &middot; 6 day streak</span></div></div>
+  <div class="chips"><div class="chip on">All</div><div class="chip">Work</div><div class="chip">Personal</div><div class="chip">Health</div><div class="chip">Study</div></div>
+  <div class="sec">OVERDUE</div>
+  <div class="card"><div class="check"></div><div><h4>Submit GST invoice to client</h4><div class="meta"><span class="pill p-high">High</span><span class="due late">Yesterday 6:00 PM</span></div></div></div>
+  <div class="sec">TODAY</div>
+  <div class="card"><div class="check"></div><div><h4>Review sprint board</h4><div class="meta"><span class="pill p-med">Medium</span><span class="pill p-n">Work</span><span class="due">11:30 AM</span></div></div></div>
+  <div class="card"><div class="check"></div><div><h4>Gym &mdash; legs day</h4><div class="meta"><span class="pill p-low">Low</span><span class="pill p-n">Health</span><span class="due">7:00 PM &middot; repeats daily</span></div></div></div>
+  <div class="card dn"><div class="check done"><svg><use href="#i-check"/></svg></div><div><h4>Call the bank</h4><div class="meta"><span class="due">Done 9:10 AM</span></div></div></div>
+</div>
+<div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="tabs">
+  <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Do-It</div>
+  <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Wallet</div>
+  <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 10-10a2.1 2.1 0 00-3-3L5 16l-1 4z"/></svg>Scribe</div>
+</div></div></div>
+
+<!-- ADD TASK -->
+<div><div class="cap">2 &middot; New task</div>
+<div class="phone"><div class="status"><span>9:41</span><span>5G &#9646;&#9646;&#9646;</span></div>
+<div class="scroll form">
+  <div class="top"><div class="title" style="font-size:24px">New task</div><div class="hello" style="padding-top:8px">Cancel</div></div>
+  <label>TITLE</label><div class="input">Book dentist appointment</div>
+  <label>PRIORITY</label><div class="seg"><div>Low</div><div>Medium</div><div class="on">High</div></div>
+  <label>DUE</label><div class="seg"><div class="on" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent)">Tomorrow</div><div>Pick date</div><div>5:30 PM</div></div>
+  <label>REMINDER</label><div class="input" style="display:flex;justify-content:space-between">10 minutes before <span style="color:var(--accent);font-weight:700">Alarm</span></div>
+  <label>REPEAT</label><div class="seg"><div>None</div><div>Daily</div><div class="on" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent)">Weekly</div></div>
+  <label>ALSO ADD TO CALENDAR</label><div class="input" style="display:flex;justify-content:space-between">Google Calendar <span style="color:var(--low);font-weight:700">On</span></div>
+</div>
+<div class="btn">Save task</div></div></div>
+
+<!-- WALLET -->
+<div><div class="cap">3 &middot; Wallet</div>
+<div class="phone"><div class="status"><span>9:41</span><span>5G &#9646;&#9646;&#9646;</span></div>
+<div class="scroll">
+  <div class="top"><div><div class="hello">December</div><div class="title">Wallet</div></div><div class="avatar">&#8377;</div></div>
+  <div class="progress" style="display:block"><span>Spent this month</span><div class="amt" style="color:#fff">&#8377;24,380</div><div class="bar" style="background:rgba(255,255,255,.28)"><i style="background:#fff;width:61%"></i></div><span style="display:block;margin-top:6px">61% of &#8377;40,000 budget</span></div>
+  <div class="stat"><div><small>Income</small><b style="color:var(--low)">&#8377;62,000</b></div><div><small>Left</small><b>&#8377;15,620</b></div></div>
+  <div class="sec">RECENT</div>
+  <div style="background:var(--surface);border-radius:18px;padding:4px 14px;box-shadow:var(--shadow)">
+    <div class="tx"><div class="ico" style="background:#FDF3E1;color:#D97706">F</div><div><b>Swiggy</b><small>Food &middot; Today</small></div><em>-&#8377;420</em></div>
+    <div class="tx"><div class="ico" style="background:#E8F0FF;color:#2563EB">T</div><div><b>Uber</b><small>Travel &middot; Today</small></div><em>-&#8377;185</em></div>
+    <div class="tx"><div class="ico" style="background:#E8F7EE;color:#16A34A">S</div><div><b>Salary</b><small>Income &middot; 1 Dec</small></div><em style="color:var(--low)">+&#8377;62,000</em></div>
+    <div class="tx"><div class="ico" style="background:#F3E8FF;color:#9333EA">R</div><div><b>Rent</b><small>Home &middot; 1 Dec</small></div><em>-&#8377;14,000</em></div>
+  </div>
+</div>
+<div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="tabs">
+  <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Do-It</div>
+  <div class="tab on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Wallet</div>
+  <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 10-10a2.1 2.1 0 00-3-3L5 16l-1 4z"/></svg>Scribe</div>
+</div></div></div>
+
+<!-- SCRIBE LIST -->
+<div><div class="cap">4 &middot; Scribe</div>
+<div class="phone"><div class="status"><span>9:41</span><span>5G &#9646;&#9646;&#9646;</span></div>
+<div class="scroll">
+  <div class="top"><div><div class="hello">12 day streak</div><div class="title">Scribe</div></div><div class="avatar">&#9906;</div></div>
+  <div class="prompt"><small>TODAY'S PROMPT</small><p>What is one small thing that made today better?</p></div>
+  <div class="sec">DECEMBER 2026</div>
+  <div class="note"><div class="t"><span>MON 14 &middot; Happy</span><span>212 words</span></div><h4>Quiet morning, good plan</h4><p>Woke up early, finished the wallet merge and finally felt on top of things&hellip;</p></div>
+  <div class="note"><div class="t"><span>SUN 13 &middot; Calm</span><span>96 words</span></div><h4>Weekend reset</h4><p>Cleaned the desk, called home, planned the week with a coffee&hellip;</p></div>
+  <div class="note"><div class="t"><span>SAT 12 &middot; Tired</span><span>140 words</span></div><h4>Long build day</h4><p>Gradle took forever but the widget finally resizes properly&hellip;</p></div>
+</div>
+<div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="tabs">
+  <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Do-It</div>
+  <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Wallet</div>
+  <div class="tab on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 10-10a2.1 2.1 0 00-3-3L5 16l-1 4z"/></svg>Scribe</div>
+</div></div></div>
+
+<!-- SCRIBE EDITOR -->
+<div><div class="cap">5 &middot; Scribe editor</div>
+<div class="phone"><div class="status"><span>9:41</span><span>5G &#9646;&#9646;&#9646;</span></div>
+<div class="scroll" style="padding:8px 0 0">
+  <div class="top" style="padding:0 18px"><div class="hello" style="padding-top:8px">&lsaquo; Back</div><div class="hello" style="padding-top:8px;font-size:20px">&#8942;</div></div>
+  <div class="editor">
+    <div class="hello" style="margin-top:10px">Mon, 14 Dec &middot; Happy &middot; 212 words</div>
+    <div class="title" style="font-size:24px;margin-bottom:10px">Quiet morning, good plan</div>
+    Woke up early and <b>finished the wallet merge</b>. Felt <span style="background:#FFF3A3">on top of things</span> for once.
+    <img alt="">
+    <span style="color:var(--accent)">Tomorrow:</span> ship the new UI, then call home.
+  </div>
+</div>
+<div class="tbar"><span class="a">B</span><i>I</i><u>U</u><span style="color:#DC2626">A</span><span>&#9998;</span><span>&para;</span><span>&#128444;</span><span>&#9786;</span><span>&#8630;</span></div>
+</div></div>
+
+</div>
+
+<div class="legend">
+<h3>Design notes</h3>
+<span class="sw" style="background:#F6F7F9"></span>Background off-white &nbsp; <span class="sw" style="background:#fff"></span>White cards with soft shadows &nbsp; <span class="sw" style="background:#4F46E5"></span>Single indigo accent (buttons, active tab, progress)<br>
+Priority colours stay semantic: <span class="sw" style="background:#16A34A"></span>Low <span class="sw" style="background:#D97706"></span>Medium <span class="sw" style="background:#DC2626"></span>High.<br>
+&bull; Floating rounded tab bar with line icons (no emoji icons), active tab gets a soft accent pill.<br>
+&bull; Home leads with a progress card (today's completion, overdue, streak), then grouped Overdue / Today sections.<br>
+&bull; Large bold screen titles, 14&ndash;18px radius cards, generous spacing, 44px+ touch targets.<br>
+&bull; Dark mode will follow the system setting with the same layout (dark surfaces, lighter indigo accent).<br>
+&bull; Wallet and Scribe screens share the same tokens, so all three tabs feel like one app.
+</div>
+</body>
+</html>

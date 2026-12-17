@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, type Location } from 'react-router-dom'
 import { Copy, X } from 'lucide-react'
 import { CategoryPicker } from '../../categories/components/CategoryPicker'
@@ -9,14 +9,23 @@ import {
   createExpense,
   deleteExpense,
   getExpense,
+  listAllExpenses,
   restoreExpense,
   updateExpense,
 } from '../../../db/repositories/expenses'
+import { createSplitExpense, removeSplitExpense } from '../../../db/repositories/splits'
+import { listReceiptsForExpense, saveReceiptChanges } from '../../../db/repositories/receipts'
 import { todayKey, monthKeyOf } from '../../../lib/dates'
 import { toEditableAmount, toMinor } from '../../../lib/currency'
 import { confirmHaptic } from '../../../lib/haptics'
 import { showNotice } from '../../../lib/notice'
-import { PAYMENT_MODES } from '../../../lib/paymentModes'
+import { PaymentModePicker } from '../components/PaymentModePicker'
+import { ReceiptsField, type ReceiptDraft } from '../components/ReceiptsField'
+import { findNoteSuggestion } from '../lib/suggest'
+import { parseSplitPeople, splitEqually } from '../lib/split'
+import { formatMinor } from '../../../lib/currency'
+import { paymentModeLabel } from '../../../lib/paymentModes'
+import type { Expense } from '../../../types'
 import { checkBudgetAfterSave } from '../../budgets/lib/budgetAlert'
 import {
   validateExpenseForm,
@@ -24,11 +33,24 @@ import {
   type ExpenseFormValues,
 } from '../../../lib/validate'
 import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
+import type { Account, AccountType } from '../../../types'
+import { DateField } from '../../../components/ui/DateField'
 
-function emptyForm(): ExpenseFormValues {
+const ACCOUNT_TYPE_FOR_MODE: Record<string, AccountType> = { cash: 'cash', card: 'card', upi: 'bank' }
+
+/** The account a mode implies (Cash → a Cash account, Card → a Card account, UPI → a Bank account), unless the current one already fits. */
+function accountForMode(mode: string | null, accounts: Account[], currentId: number | null): number | null {
+  const wanted = mode ? ACCOUNT_TYPE_FOR_MODE[mode] : undefined
+  if (!wanted) return null
+  const current = accounts.find((account) => account.id === currentId)
+  if (current?.type === wanted) return currentId
+  return accounts.find((account) => account.type === wanted)?.id ?? null
+}
+
+function emptyForm(date: string = todayKey()): ExpenseFormValues {
   return {
     amount: '',
-    date: todayKey(),
+    date,
     categoryId: null,
     accountId: null,
     paymentMode: null,
@@ -66,10 +88,23 @@ export function AddEditExpensePage() {
   const categories = useCategories()
   const accounts = useActiveAccounts()
   const preferences = usePreferences()
-  const [form, setForm] = useState<ExpenseFormValues>(emptyForm)
+  const [form, setForm] = useState<ExpenseFormValues>(() => {
+    const base = emptyForm((location.state as { date?: string } | null)?.date)
+    // Nitya opens this page as /expenses/new?note=<task title> to log what a task cost.
+    const note = isEditing ? null : new URLSearchParams(location.search).get('note')
+    return note ? { ...base, notes: note } : base
+  })
   const [errors, setErrors] = useState<ExpenseFormErrors>({})
   const [saveError, setSaveError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [history, setHistory] = useState<Expense[]>([])
+  const [dismissedSuggestion, setDismissedSuggestion] = useState<string | null>(null)
+  const [receipts, setReceipts] = useState<ReceiptDraft[]>([])
+  const [removedReceiptIds, setRemovedReceiptIds] = useState<number[]>([])
+  const [splitOn, setSplitOn] = useState(false)
+  const [splitPeopleText, setSplitPeopleText] = useState('')
+  // Once the user picks an account themselves, choosing a mode must not move it.
+  const accountChosenByUser = useRef(isEditing)
   const closeSheet = useCallback(() => navigate(-1), [navigate])
   const { backdropProps, dialogProps } = useSheetDismiss(closeSheet)
 
@@ -94,6 +129,58 @@ export function AddEditExpensePage() {
       isActive = false
     }
   }, [id, isEditing])
+
+  // Past expenses power the "same as last time" suggestion, which only makes
+  // sense while adding.
+  useEffect(() => {
+    if (isEditing) return
+    let isActive = true
+    listAllExpenses().then((rows) => {
+      if (isActive) setHistory(rows)
+    })
+    return () => {
+      isActive = false
+    }
+  }, [isEditing])
+
+  useEffect(() => {
+    if (!isEditing) return
+    let isActive = true
+    listReceiptsForExpense(Number(id)).then((rows) => {
+      if (isActive) setReceipts(rows.map((row) => ({ id: row.id, dataUrl: row.dataUrl })))
+    })
+    return () => {
+      isActive = false
+    }
+  }, [id, isEditing])
+
+  const suggestion = useMemo(
+    () => (isEditing ? null : findNoteSuggestion(form.notes, history)),
+    [isEditing, form.notes, history],
+  )
+  const showSuggestion = suggestion !== null && dismissedSuggestion !== suggestion.notes
+
+  function applySuggestion() {
+    if (!suggestion) return
+    const accountStillExists = accounts?.some((account) => account.id === suggestion.accountId)
+    if (accountStillExists) accountChosenByUser.current = true
+    setForm((current) => ({
+      ...current,
+      categoryId: suggestion.categoryId,
+      paymentMode: suggestion.paymentMode,
+      accountId: accountStillExists ? suggestion.accountId : current.accountId,
+      amount: current.amount.trim() ? current.amount : toEditableAmount(suggestion.amountMinor),
+    }))
+    setErrors((current) => ({ ...current, categoryId: undefined, amount: undefined }))
+    setDismissedSuggestion(suggestion.notes)
+  }
+
+  const splitPeople = splitOn && !isEditing ? parseSplitPeople(splitPeopleText) : []
+  const splitPreview = (() => {
+    const total = toMinor(form.amount || '0')
+    if (splitPeople.length === 0 || !Number.isFinite(total) || total <= 0) return null
+    return { ...splitEqually(total, splitPeople.length), total }
+  })()
 
   // A new expense starts on the preferred account so the common case is a
   // straight save; editing keeps whatever the row already had.
@@ -132,17 +219,52 @@ export function AddEditExpensePage() {
         isRecurringInstance: false,
       }
 
+      let savedId: number
+      let splitUndo: (() => void) | null = null
       if (isEditing) {
-        await updateExpense(Number(id), payload)
+        savedId = Number(id)
+        await updateExpense(savedId, payload)
+      } else if (splitPreview && splitPeople.length > 0) {
+        if (splitPreview.mineMinor <= 0) {
+          setSaveError('The amount is too small to split between that many people.')
+          return
+        }
+        const result = await createSplitExpense(
+          { ...payload, amountMinor: splitPreview.mineMinor },
+          splitPeople.map((name) => ({ name, shareMinor: splitPreview.shareMinor })),
+        )
+        savedId = result.expenseId
+        splitUndo = () => {
+          removeSplitExpense(result).catch(() =>
+            showNotice({ message: 'Could not undo that split.', tone: 'warning' }),
+          )
+        }
       } else {
-        await createExpense(payload)
+        savedId = await createExpense(payload)
       }
+      await saveReceiptChanges(
+        savedId,
+        removedReceiptIds,
+        receipts.filter((receipt) => receipt.id === undefined).map((receipt) => receipt.dataUrl),
+      )
       confirmHaptic()
       closeBackTo(payload.date)
+      if (splitUndo) {
+        showNotice({
+          message: `Split with ${splitPeople.join(', ')} · ${splitPeople.length} "owed to you" record${splitPeople.length === 1 ? '' : 's'} added`,
+          action: { label: 'Undo', run: splitUndo },
+        })
+      }
       // Best-effort: a failed check must never look like a failed save.
       checkBudgetAfterSave(payload.date, payload.categoryId)
         .then((warning) => {
-          if (warning) showNotice({ message: warning, tone: 'warning' })
+          if (warning) {
+            showNotice({
+              message: warning,
+              tone: 'warning',
+              action: splitUndo ? { label: 'Undo split', run: splitUndo } : undefined,
+            })
+          }
         })
         .catch(() => {})
     } catch {
@@ -247,14 +369,12 @@ export function AddEditExpensePage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Date</label>
-            <input
-              type="date"
+            <DateField
               value={form.date}
               onChange={(event) => {
                 setForm((current) => ({ ...current, date: event.target.value }))
                 if (errors.date) setErrors((current) => ({ ...current, date: undefined }))
               }}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
             />
             {errors.date && <p className="mt-1.5 text-xs text-danger">{errors.date}</p>}
           </div>
@@ -280,37 +400,61 @@ export function AddEditExpensePage() {
             <AccountPicker
               accounts={accounts ?? []}
               value={form.accountId}
-              onChange={(accountId) => setForm((current) => ({ ...current, accountId }))}
+              onChange={(accountId) => {
+                accountChosenByUser.current = true
+                setForm((current) => ({ ...current, accountId }))
+              }}
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Payment mode</label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {PAYMENT_MODES.map(({ value, label }) => {
-                const active = form.paymentMode === value
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() =>
-                      setForm((current) => ({
-                        ...current,
-                        paymentMode: active ? null : value,
-                      }))
-                    }
-                    className={`rounded-xl border py-2.5 text-sm font-medium transition-colors ${
-                      active
-                        ? 'border-accent-to/60 bg-accent-from/10 text-accent-to'
-                        : 'border-line bg-surface text-muted active:bg-pressed'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
+            <PaymentModePicker
+              value={form.paymentMode}
+              onChange={(paymentMode) =>
+                setForm((current) => ({
+                  ...current,
+                  paymentMode,
+                  accountId: accountChosenByUser.current
+                    ? current.accountId
+                    : (accountForMode(paymentMode, accounts ?? [], current.accountId) ?? current.accountId),
+                }))
+              }
+            />
           </div>
+
+          {!isEditing && (
+            <div className="space-y-2">
+              <label className="flex min-h-11 items-center gap-2 text-sm text-muted">
+                <input
+                  type="checkbox"
+                  checked={splitOn}
+                  onChange={(event) => setSplitOn(event.target.checked)}
+                  className="h-4 w-4 rounded border-line accent-current"
+                />
+                Split with others
+              </label>
+
+              {splitOn && (
+                <>
+                  <input
+                    type="text"
+                    value={splitPeopleText}
+                    onChange={(event) => setSplitPeopleText(event.target.value)}
+                    placeholder="Names, comma separated — e.g. Rahul, Amit"
+                    className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content placeholder:text-faint focus:border-accent-to/50 focus:outline-none"
+                  />
+                  <p className="text-xs text-faint">
+                    {splitPreview
+                      ? `Split equally: your share ${formatMinor(splitPreview.mineMinor)}, ${splitPeople
+                          .map((name) => `${name} ${formatMinor(splitPreview.shareMinor)}`)
+                          .join(', ')}. Their shares are saved as money owed to you.`
+                      : 'Enter the full bill above and who shared it. Only your share counts as spending.'}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Tags</label>
@@ -336,7 +480,30 @@ export function AddEditExpensePage() {
               placeholder="Add a note"
               className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content placeholder:text-faint focus:border-accent-to/50 focus:outline-none"
             />
+            {showSuggestion && suggestion && (
+              <button
+                type="button"
+                onClick={applySuggestion}
+                className="mt-2 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-accent-to/40 bg-accent-to/10 px-3 text-left text-xs text-accent-ink active:bg-pressed"
+              >
+                <span className="min-w-0 truncate">
+                  Same as last "{suggestion.notes}": {categories?.find((category) => category.id === suggestion.categoryId)?.name ?? 'Category'}
+                  {suggestion.paymentMode ? ` · ${paymentModeLabel(suggestion.paymentMode)}` : ''} · {formatMinor(suggestion.amountMinor)}
+                </span>
+                <span className="shrink-0 font-semibold">Apply</span>
+              </button>
+            )}
           </div>
+
+          <ReceiptsField
+            receipts={receipts}
+            onAdd={(dataUrl) => setReceipts((current) => [...current, { dataUrl }])}
+            onRemove={(index) => {
+              const target = receipts[index]
+              if (target?.id !== undefined) setRemovedReceiptIds((current) => [...current, target.id!])
+              setReceipts((current) => current.filter((_, position) => position !== index))
+            }}
+          />
 
           {saveError && (
             <p className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">

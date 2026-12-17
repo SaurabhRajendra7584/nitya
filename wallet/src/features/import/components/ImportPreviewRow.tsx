@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
 import { formatMinor } from '../../../lib/currency'
 import { formatShortDate } from '../../../lib/dates'
+import { getPaymentModes, isPaymentMode } from '../../../lib/paymentModes'
 import type { Category } from '../../../types'
 import type { ReviewRow } from '../lib/reviewRows'
 
@@ -57,17 +58,36 @@ export function ImportPreviewRow({
       </div>
 
       {row.include && row.direction === 'debit' && (
-        <select
-          value={row.categoryId ?? ''}
-          onChange={(event) => onChange({ ...row, categoryId: Number(event.target.value) })}
-          className="ml-7 w-[calc(100%-1.75rem)] rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-content focus:border-accent-to/50 focus:outline-none"
-        >
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+        <div className="ml-7 flex gap-2">
+          <select
+            aria-label="Category"
+            value={row.categoryId ?? ''}
+            onChange={(event) => onChange({ ...row, categoryId: Number(event.target.value) })}
+            className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-content focus:border-accent-to/50 focus:outline-none"
+          >
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Payment mode"
+            value={row.paymentMode ?? ''}
+            onChange={(event) => {
+              const value = event.target.value
+              onChange({ ...row, paymentMode: isPaymentMode(value) ? value : null })
+            }}
+            className="w-24 shrink-0 rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-content focus:border-accent-to/50 focus:outline-none"
+          >
+            <option value="">No mode</option>
+            {getPaymentModes().map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
 
       {row.include && row.direction === 'credit' && (

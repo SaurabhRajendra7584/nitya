@@ -31,16 +31,39 @@ export function updateRecurringRule(
   return db.recurringRules.update(id, { ...changes, updatedAt: Date.now() })
 }
 
+export interface DeletedRecurringRule {
+  rule: RecurringRule
+  instanceIds: number[]
+}
+
 /**
  * Instances this rule already logged are real spending history, so they stay —
  * only their backlink to the rule is cleared, which keeps the database free of
  * references to a rule that no longer exists (and keeps backups restorable).
  * They still carry isRecurringInstance, so the list keeps showing the badge.
+ * Returns the rule and the instances it unlinked, so the caller can offer an Undo.
  */
-export async function deleteRecurringRule(id: number): Promise<void> {
-  await db.transaction('rw', db.expenses, db.recurringRules, async () => {
+export async function deleteRecurringRule(id: number): Promise<DeletedRecurringRule | null> {
+  return db.transaction('rw', db.expenses, db.recurringRules, async () => {
+    const rule = await db.recurringRules.get(id)
+    const instanceIds = (await db.expenses.where('recurringRuleId').equals(id).primaryKeys()) as number[]
     await db.expenses.where('recurringRuleId').equals(id).modify({ recurringRuleId: null })
     await db.recurringRules.delete(id)
+    return rule ? { rule, instanceIds } : null
+  })
+}
+
+/** Puts a deleted rule back under its original id and re-links the instances it had logged. */
+export async function restoreRecurringRule(deleted: DeletedRecurringRule): Promise<void> {
+  await db.transaction('rw', db.expenses, db.recurringRules, async () => {
+    await db.recurringRules.put(deleted.rule)
+    if (deleted.instanceIds.length > 0) {
+      await db.expenses
+        .where('id')
+        .anyOf(deleted.instanceIds)
+        .filter((expense) => expense.recurringRuleId === null)
+        .modify({ recurringRuleId: deleted.rule.id })
+    }
   })
 }
 
@@ -59,6 +82,7 @@ function instanceOf(rule: RecurringRule, date: string): Expense {
     accountId: rule.templateAccountId,
     tags: [...rule.templateTags],
     notes: rule.templateNotes,
+    paymentMode: rule.templatePaymentMode ?? null,
     recurringRuleId: rule.id,
     isRecurringInstance: true,
     createdAt: now,

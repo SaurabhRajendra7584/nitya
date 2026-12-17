@@ -30,6 +30,7 @@ import {
   cancelTaskNotifications,
   cancelTimerNotification,
 } from '../services/notifications';
+import {removeTaskFromCalendar} from '../services/calendar';
 import {syncWidget} from '../services/widget';
 import {RECURRENCE_LABEL} from '../utils/recurrence';
 import {parseQuickAdd} from '../utils/quickAdd';
@@ -242,6 +243,7 @@ export default function TaskFormScreen({route, navigation}: Props) {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
+          await removeTaskFromCalendar(taskId);
           const timerIds = await deleteTask(taskId);
           await cancelTaskNotifications(taskId);
           await Promise.all(timerIds.map(id => cancelTimerNotification(id)));

@@ -6,9 +6,13 @@ import type {
   Debt,
   DebtPayment,
   Expense,
+  Goal,
   MonthlyIncome,
   PassiveIncomeEntry,
+  Person,
+  PersonEntry,
   Preferences,
+  Receipt,
   RecurringRule,
   Transfer,
 } from '../types'
@@ -25,6 +29,10 @@ class AppDatabase extends Dexie {
   passiveIncome!: EntityTable<PassiveIncomeEntry, 'id'>
   debts!: EntityTable<Debt, 'id'>
   debtPayments!: EntityTable<DebtPayment, 'id'>
+  receipts!: EntityTable<Receipt, 'id'>
+  people!: EntityTable<Person, 'id'>
+  personEntries!: EntityTable<PersonEntry, 'id'>
+  goals!: EntityTable<Goal, 'id'>
 
   constructor() {
     super('expense-tracker')
@@ -132,6 +140,32 @@ class AppDatabase extends Dexie {
           if (row.paymentMode === undefined) row.paymentMode = null
         })
     })
+
+    // Bill photos. Kept in their own table, keyed by expense, so the hot
+    // expenses table never carries image data.
+    this.version(9).stores({ receipts: '++id, expenseId' })
+
+    // Recurring rules gained a template payment mode after version 7 existed.
+    this.version(8).stores({}).upgrade(async (tx) => {
+      await tx
+        .table('recurringRules')
+        .toCollection()
+        .modify((row: { templatePaymentMode?: string | null }) => {
+          if (row.templatePaymentMode === undefined) row.templatePaymentMode = null
+        })
+    })
+
+    // People ledger: who the user gave money to / got money from, outside the
+    // expense categories. categoryId and accountId are deliberately not
+    // indexed (both are optional, and a null can't be an IndexedDB key) —
+    // the few lookups that need them filter in memory.
+    this.version(10).stores({
+      people: '++id, name',
+      personEntries: '++id, personId, date',
+    })
+
+    // Savings goals.
+    this.version(11).stores({ goals: '++id' })
   }
 }
 

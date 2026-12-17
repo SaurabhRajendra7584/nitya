@@ -1,19 +1,20 @@
 import { db } from '../../../db/db'
 import { getCategoryBudget, getOverallBudget } from '../../../db/repositories/budgets'
 import { listExpensesForMonth } from '../../../db/repositories/expenses'
+import { pushBudgetAlert } from '../../../lib/notifications'
 import { formatMinor } from '../../../lib/currency'
-import { monthKeyOf } from '../../../lib/dates'
+import { formatMonthLabel, monthKeyOf, todayKey } from '../../../lib/dates'
 import { getBudgetLevel, percentUsed } from './budgetStatus'
 import type { Budget } from '../../../types'
 
 function describe(label: string, spentMinor: number, budget: Budget): string | null {
-  const percent = percentUsed(spentMinor, budget.amountMinor)
-  const level = getBudgetLevel(percent)
-
-  if (level === 'danger') {
+  // Compared in minor units, not via the rounded percent: 99.6% rounds to 100
+  // and would otherwise read as "over budget by -₹0.40".
+  if (spentMinor > budget.amountMinor) {
     return `${label} over budget by ${formatMinor(spentMinor - budget.amountMinor)}`
   }
-  if (level === 'warning') {
+  const percent = percentUsed(spentMinor, budget.amountMinor)
+  if (getBudgetLevel(percent) !== 'safe') {
     return `${label}: ${percent}% of budget used`
   }
   return null
@@ -26,26 +27,36 @@ function describe(label: string, spentMinor: number, budget: Budget): string | n
  * The category is checked first because it's the more specific signal.
  */
 export async function checkBudgetAfterSave(date: string, categoryId: number): Promise<string | null> {
+  const warning = await findBudgetWarning(date, categoryId)
+  // Also pushed as a real phone notification (native app only, can be switched off in Account).
+  if (warning) void pushBudgetAlert(warning)
+  return warning
+}
+
+async function findBudgetWarning(date: string, categoryId: number): Promise<string | null> {
   const [categoryBudget, overallBudget] = await Promise.all([
     getCategoryBudget(categoryId),
     getOverallBudget(),
   ])
   if (!categoryBudget && !overallBudget) return null
 
-  const expenses = await listExpensesForMonth(monthKeyOf(date))
+  const monthKey = monthKeyOf(date)
+  const expenses = await listExpensesForMonth(monthKey)
+  const pastMonthLabel = monthKey === monthKeyOf(todayKey()) ? null : formatMonthLabel(monthKey)
 
   if (categoryBudget) {
     const spent = expenses
       .filter((expense) => expense.categoryId === categoryId)
       .reduce((sum, expense) => sum + expense.amountMinor, 0)
     const categoryName = (await db.categories.get(categoryId))?.name ?? 'Category'
-    const warning = describe(categoryName, spent, categoryBudget)
+    const label = pastMonthLabel ? `${categoryName} (${pastMonthLabel})` : categoryName
+    const warning = describe(label, spent, categoryBudget)
     if (warning) return warning
   }
 
   if (overallBudget) {
     const spent = expenses.reduce((sum, expense) => sum + expense.amountMinor, 0)
-    return describe('This month', spent, overallBudget)
+    return describe(pastMonthLabel ?? 'This month', spent, overallBudget)
   }
 
   return null

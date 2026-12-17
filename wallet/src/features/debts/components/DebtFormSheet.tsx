@@ -9,6 +9,7 @@ import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
 import { AccountPicker } from '../../accounts/components/AccountPicker'
 import { useActiveAccounts, usePreferences } from '../../accounts/hooks/useAccounts'
 import type { Debt, DebtType } from '../../../types'
+import { DateField } from '../../../components/ui/DateField'
 
 export function DebtFormSheet({
   debt,
@@ -192,22 +193,19 @@ export function DebtFormSheet({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-subtle">Date</label>
-              <input
-                type="date"
+              <DateField
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-subtle">
                 Due date <span className="text-faint">(optional)</span>
               </label>
-              <input
-                type="date"
+              <DateField
+ clearable
                 value={dueDate}
                 onChange={(event) => setDueDate(event.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
               />
             </div>
           </div>

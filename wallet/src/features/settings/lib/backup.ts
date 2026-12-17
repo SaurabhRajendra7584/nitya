@@ -10,7 +10,10 @@ export const BACKUP_APP_ID = 'expense-tracker'
  * 2: adds accounts, transfers, preferences.
  * 3: adds passiveIncomeMinor to monthlyIncome rows.
  * 4: adds passiveIncome, debts, debtPayments tables.
- * 5: adds paymentMode to expense rows, and an optional currency to preferences.
+ * 5: adds paymentMode to expense rows (and templatePaymentMode to recurring
+ *    rules), and an optional currency to preferences. Receipts, people and
+ *    personEntries arrived while 5 was current, so a format-5 file may lack
+ *    them — they read as empty.
  */
 export const BACKUP_SCHEMA_VERSION = 5
 
@@ -132,9 +135,15 @@ function isAccountRow(row: unknown): boolean {
     typeof row.color === 'string' &&
     typeof row.isArchived === 'boolean' &&
     typeof row.sortOrder === 'number' &&
+    isBillingDay(row.statementDay) &&
+    isBillingDay(row.dueDay) &&
     isTimestamp(row.createdAt) &&
     isTimestamp(row.updatedAt)
   )
+}
+
+function isBillingDay(value: unknown): boolean {
+  return value == null || (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 28)
 }
 
 function isTransferRow(row: unknown): boolean {
@@ -152,6 +161,19 @@ function isTransferRow(row: unknown): boolean {
   )
 }
 
+function isCustomModeList(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (mode) =>
+        isRecord(mode) &&
+        isPaymentMode(mode.value) &&
+        typeof mode.label === 'string' &&
+        mode.label.trim() !== '',
+    )
+  )
+}
+
 function isPreferencesRow(row: unknown): boolean {
   return (
     isRecord(row) &&
@@ -159,6 +181,7 @@ function isPreferencesRow(row: unknown): boolean {
     typeof row.displayName === 'string' &&
     isNullableId(row.defaultAccountId) &&
     (row.currency === undefined || isCurrencyCode(row.currency)) &&
+    (row.customPaymentModes === undefined || isCustomModeList(row.customPaymentModes)) &&
     isTimestamp(row.updatedAt)
   )
 }
@@ -176,6 +199,7 @@ function isRecurringRuleRow(row: unknown): boolean {
   if (!isRecord(row) || !isId(row.id) || typeof row.label !== 'string') return false
   if (!isId(row.templateCategoryId) || !isMinorAmount(row.templateAmountMinor)) return false
   if (!isNullableId(row.templateAccountId)) return false
+  if (row.templatePaymentMode != null && !isPaymentMode(row.templatePaymentMode)) return false
   if (typeof row.templateNotes !== 'string' || !isStringArray(row.templateTags)) return false
   if (row.frequency !== 'weekly' && row.frequency !== 'monthly') return false
   if (typeof row.interval !== 'number' || !Number.isInteger(row.interval) || row.interval < 1) {
@@ -221,6 +245,64 @@ function isDebtRow(row: unknown): boolean {
   )
 }
 
+function isReceiptRow(row: unknown): boolean {
+  return (
+    isRecord(row) &&
+    isId(row.id) &&
+    isId(row.expenseId) &&
+    typeof row.dataUrl === 'string' &&
+    row.dataUrl.startsWith('data:image/') &&
+    isTimestamp(row.createdAt)
+  )
+}
+
+function isPersonRow(row: unknown): boolean {
+  return (
+    isRecord(row) &&
+    isId(row.id) &&
+    typeof row.name === 'string' &&
+    row.name.trim() !== '' &&
+    typeof row.note === 'string' &&
+    (row.remindOn === null || isDateKey(row.remindOn)) &&
+    isTimestamp(row.createdAt) &&
+    isTimestamp(row.updatedAt)
+  )
+}
+
+function isGoalRow(row: unknown): boolean {
+  return (
+    isRecord(row) &&
+    isId(row.id) &&
+    typeof row.name === 'string' &&
+    row.name.trim() !== '' &&
+    typeof row.targetMinor === 'number' &&
+    Number.isInteger(row.targetMinor) &&
+    row.targetMinor > 0 &&
+    typeof row.savedMinor === 'number' &&
+    Number.isInteger(row.savedMinor) &&
+    row.savedMinor >= 0 &&
+    (row.deadline === null || isDateKey(row.deadline)) &&
+    isTimestamp(row.createdAt) &&
+    isTimestamp(row.updatedAt)
+  )
+}
+
+function isPersonEntryRow(row: unknown): boolean {
+  return (
+    isRecord(row) &&
+    isId(row.id) &&
+    isId(row.personId) &&
+    (row.direction === 'gave' || row.direction === 'got') &&
+    isMinorAmount(row.amountMinor) &&
+    isDateKey(row.date) &&
+    typeof row.note === 'string' &&
+    isNullableId(row.categoryId) &&
+    isNullableId(row.accountId) &&
+    isTimestamp(row.createdAt) &&
+    isTimestamp(row.updatedAt)
+  )
+}
+
 function isDebtPaymentRow(row: unknown): boolean {
   return (
     isRecord(row) &&
@@ -246,6 +328,10 @@ const TABLE_GUARDS: Array<{ table: keyof DatabaseSnapshot; label: string; isVali
   { table: 'passiveIncome', label: 'passive income', isValid: isPassiveIncomeRow },
   { table: 'debts', label: 'debt', isValid: isDebtRow },
   { table: 'debtPayments', label: 'debt payment', isValid: isDebtPaymentRow },
+  { table: 'receipts', label: 'receipt', isValid: isReceiptRow },
+  { table: 'people', label: 'person', isValid: isPersonRow },
+  { table: 'personEntries', label: 'give-and-take', isValid: isPersonEntryRow },
+  { table: 'goals', label: 'savings goal', isValid: isGoalRow },
 ]
 
 const LEGACY_ACCOUNT_ID = 1
@@ -306,7 +392,11 @@ function migrateLegacyBackup(data: Record<string, unknown>, fromVersion: number)
 
   if (fromVersion < 5) {
     // Schema 4 predates payment modes: nothing recorded one.
-    next = { ...next, expenses: withField(next.expenses, 'paymentMode', null) }
+    next = {
+      ...next,
+      expenses: withField(next.expenses, 'paymentMode', null),
+      recurringRules: withField(next.recurringRules, 'templatePaymentMode', null),
+    }
   }
 
   return next
@@ -344,10 +434,19 @@ export function validateBackup(json: unknown): BackupValidation {
   }
   if (!isRecord(json.data)) return { ok: false, reason: 'This backup has no data section.' }
 
-  const data =
+  const migrated =
     json.schemaVersion < BACKUP_SCHEMA_VERSION
       ? migrateLegacyBackup(json.data, json.schemaVersion)
       : json.data
+  // Receipts and the people ledger arrived while format 5 was current, so a
+  // format-5 file may lack them.
+  const data: Record<string, unknown> = {
+    ...migrated,
+    receipts: migrated.receipts === undefined ? [] : migrated.receipts,
+    people: migrated.people === undefined ? [] : migrated.people,
+    personEntries: migrated.personEntries === undefined ? [] : migrated.personEntries,
+    goals: migrated.goals === undefined ? [] : migrated.goals,
+  }
 
   for (const { table, label, isValid } of TABLE_GUARDS) {
     const rows = data[table]
@@ -367,6 +466,10 @@ export function validateBackup(json: unknown): BackupValidation {
   }
 
   const snapshot = data as unknown as DatabaseSnapshot
+
+  // A receipt whose expense is gone (deleted, photo not yet pruned) is just dropped.
+  const expenseIds = new Set(snapshot.expenses.map((expense) => expense.id))
+  snapshot.receipts = snapshot.receipts.filter((receipt) => expenseIds.has(receipt.expenseId))
 
   // These mirror unique indexes in the schema — catching them here produces a
   // readable message instead of an opaque constraint error mid-transaction.
@@ -438,6 +541,19 @@ export function validateBackup(json: unknown): BackupValidation {
   const debtIds = new Set(snapshot.debts.map((debt) => debt.id))
   if (snapshot.debtPayments.some((payment) => !debtIds.has(payment.debtId))) {
     return { ok: false, reason: 'A debt payment points at a debt the file is missing.' }
+  }
+
+  const personIds = new Set(snapshot.people.map((person) => person.id))
+  if (snapshot.personEntries.some((entry) => !personIds.has(entry.personId))) {
+    return { ok: false, reason: 'A give-and-take entry points at a person the file is missing.' }
+  }
+  if (snapshot.personEntries.some((entry) => missingAccount(entry.accountId))) {
+    return { ok: false, reason: 'A give-and-take entry points at an account the file is missing.' }
+  }
+  if (
+    snapshot.personEntries.some((entry) => entry.categoryId !== null && !categoryIds.has(entry.categoryId))
+  ) {
+    return { ok: false, reason: 'A give-and-take entry points at a category the file is missing.' }
   }
 
   return { ok: true, snapshot }

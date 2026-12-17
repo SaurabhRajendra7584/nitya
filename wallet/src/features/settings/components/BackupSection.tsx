@@ -6,12 +6,12 @@ import { dumpDatabase, restoreDatabase } from '../../../db/repositories/backup'
 import {
   backupFilename,
   buildBackup,
-  downloadTextFile,
   readLastBackupAt,
   toExpensesCsv,
   validateBackup,
   writeLastBackupAt,
 } from '../lib/backup'
+import { saveFile, shareSavedFile } from '../../../lib/saveFile'
 import { scheduleBackupNudge } from '../../../lib/notifications'
 
 const BACKUP_NUDGE_DAYS = 30
@@ -32,10 +32,12 @@ export function BackupSection() {
   const [isBusy, setIsBusy] = useState(false)
   const [lastBackupAt, setLastBackupAt] = useState(readLastBackupAt)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [savedUri, setSavedUri] = useState<{ uri: string; name: string } | null>(null)
 
   function reset() {
     setError(null)
     setNotice(null)
+    setSavedUri(null)
   }
 
   async function handleExportJson() {
@@ -43,14 +45,16 @@ export function BackupSection() {
     setIsBusy(true)
     try {
       const snapshot = await dumpDatabase()
-      downloadTextFile(
-        backupFilename('json'),
-        JSON.stringify(buildBackup(snapshot), null, 2),
-        'application/json',
-      )
+      const filename = backupFilename('json')
+      const saved = await saveFile(filename, JSON.stringify(buildBackup(snapshot), null, 2), 'application/json')
       writeLastBackupAt()
       setLastBackupAt(readLastBackupAt())
-      setNotice('Backup file saved. Keep a copy somewhere off this device.')
+      if (saved.uri && !saved.viaShareOnly) setSavedUri({ uri: saved.uri, name: filename })
+      setNotice(
+        saved.viaShareOnly
+          ? 'Choose where to keep the backup (Drive, Files, WhatsApp…). Keep a copy off this phone.'
+          : `Backup saved to ${saved.location}. Keep a copy somewhere off this device.`,
+      )
       scheduleBackupNudge(BACKUP_NUDGE_DAYS).catch((error) => {
         console.error('Could not schedule the backup nudge:', error)
       })
@@ -66,14 +70,12 @@ export function BackupSection() {
     setIsBusy(true)
     try {
       const { expenses, categories, accounts } = await dumpDatabase()
-      downloadTextFile(
-        backupFilename('csv'),
-        toExpensesCsv(expenses, categories, accounts),
-        'text/csv',
-      )
+      const csvName = backupFilename('csv')
+      const saved = await saveFile(csvName, toExpensesCsv(expenses, categories, accounts), 'text/csv')
+      if (saved.uri && !saved.viaShareOnly) setSavedUri({ uri: saved.uri, name: csvName })
       // Deliberately doesn't count as a backup: a CSV of expenses can't
       // restore categories, income, budgets or recurring rules.
-      setNotice(`Exported ${expenses.length} expenses as CSV.`)
+      setNotice(`Exported ${expenses.length} expenses as CSV${saved.viaShareOnly ? '.' : ` to ${saved.location}.`}`)
     } catch {
       setError('Could not build the CSV file. Try again.')
     } finally {
@@ -202,6 +204,16 @@ export function BackupSection() {
           <Check size={14} className="mt-0.5 shrink-0" />
           {notice}
         </p>
+      )}
+
+      {savedUri && (
+        <button
+          type="button"
+          onClick={() => shareSavedFile(savedUri.uri, savedUri.name).catch(() => setError('Could not open the share sheet.'))}
+          className="w-full rounded-xl bg-elevated py-2.5 text-sm font-medium text-content active:bg-pressed"
+        >
+          Share this file (Drive, WhatsApp, Gmail…)
+        </button>
       )}
     </Card>
   )

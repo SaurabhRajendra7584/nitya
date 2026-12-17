@@ -1,5 +1,6 @@
 import { parseCsvText } from './parseCsv'
 import { parseStatementAmountMinor } from './parseAmount'
+import { inferDirectionsFromBalance } from './inferDirection'
 import { parseStatementDate } from './parseStatementDate'
 import type { ParsedStatementRow, StatementParseResult } from './statementTypes'
 
@@ -21,7 +22,15 @@ const TYPE_HEADERS = ['type', 'dr/cr', 'cr/dr', 'transaction type']
 const BALANCE_HEADERS = ['balance', 'closing balance', 'available balance', 'balance (inr)']
 
 function normalizeHeader(cell: string): string {
-  return cell.trim().toLowerCase().replace(/\s+/g, ' ')
+  // Drops bracketed suffixes and trailing punctuation so "Withdrawal Amount (INR )"
+  // and "Debit." match their plain candidates.
+  return cell
+    .replace(/\(.*?\)/g, ' ')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[.:]+$/, '')
+    .trim()
 }
 
 function findColumn(headerRow: string[], candidates: string[]): number {
@@ -72,8 +81,15 @@ function cell(row: string[], index: number): string {
   return index === -1 ? '' : (row[index] ?? '')
 }
 
+/** Picks comma, semicolon or tab from the first lines — some banks (and regional Excel) export with ; or tabs. */
+function detectDelimiter(text: string): string {
+  const sample = text.split(/\r?\n/).slice(0, 10).join('\n')
+  const counts = [',', ';', '\t'].map((d) => [d, sample.split(d).length - 1] as const)
+  return counts.sort((a, b) => b[1] - a[1])[0][0]
+}
+
 export function parseBankCsv(text: string): StatementParseResult | { error: string } {
-  const rows = parseCsvText(text)
+  const rows = parseCsvText(text, detectDelimiter(text))
   if (rows.length === 0) return { error: 'This file has no rows.' }
 
   const header = findHeaderRow(rows)
@@ -135,8 +151,19 @@ export function parseBankCsv(text: string): StatementParseResult | { error: stri
       continue
     }
 
-    parsed.push({ date, description, amountMinor, direction, directionIsConfident })
+    const balanceRaw = cell(row, columns.balance).trim()
+    const balanceMinor = balanceRaw ? parseStatementAmountMinor(balanceRaw) : null
+
+    parsed.push({
+      date,
+      description,
+      amountMinor,
+      direction,
+      directionIsConfident,
+      balanceMinor: balanceMinor === null ? null : Math.abs(balanceMinor),
+    })
   }
 
+  inferDirectionsFromBalance(parsed)
   return { rows: parsed, skippedCount }
 }

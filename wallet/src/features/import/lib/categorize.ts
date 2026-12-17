@@ -1,4 +1,4 @@
-import type { Category } from '../../../types'
+import type { Category, PaymentMode } from '../../../types'
 
 /**
  * Common Indian bank-statement narration keywords mapped to the default
@@ -19,6 +19,20 @@ const KEYWORD_RULES: Array<{ pattern: RegExp; categoryName: string }> = [
   { pattern: /donat|charity|temple|trust/i, categoryName: 'Gifts & Donations' },
   { pattern: /gym|fitness|dumbbell|yoga/i, categoryName: 'Health' },
 ]
+
+/**
+ * Narration prefixes Indian banks use for the payment rail: "UPI/…" for UPI,
+ * and POS/ECOM (HDFC, Axis), VPS/IPS (ICICI) or PCD (Kotak) for card swipes
+ * and online card payments. NEFT/IMPS and ATM withdrawals map to no mode.
+ */
+const PAYMENT_MODE_RULES: Array<{ pattern: RegExp; mode: PaymentMode }> = [
+  { pattern: /\bUPI/i, mode: 'upi' },
+  { pattern: /\b(POS|ECOM|VPS|IPS|PCD)\b|debit\s?card/i, mode: 'card' },
+]
+
+export function guessPaymentMode(remark: string): PaymentMode | null {
+  return PAYMENT_MODE_RULES.find((rule) => rule.pattern.test(remark))?.mode ?? null
+}
 
 /** Narration keywords that mean a credit is the main/salary income, not passive income. */
 const SALARY_PATTERN = /salary|sal\s?credit|payroll|wages/i

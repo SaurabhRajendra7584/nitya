@@ -2,6 +2,8 @@ import {open, type DB, type QueryResult} from '@op-engineering/op-sqlite';
 import type {
   Category,
   DayStat,
+  JournalEntry,
+  JournalInput,
   Subtask,
   SubtaskCount,
   Task,
@@ -99,6 +101,33 @@ export async function initDatabase(): Promise<void> {
       status TEXT NOT NULL DEFAULT 'running',
       createdAt TEXT NOT NULL,
       FOREIGN KEY (taskId) REFERENCES tasks(id) ON DELETE CASCADE
+    );
+  `);
+
+  db.executeSync(`
+    CREATE TABLE IF NOT EXISTS journal_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL DEFAULT '',
+      mood TEXT,
+      tags TEXT NOT NULL DEFAULT '',
+      entryDate TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+  `);
+  // Rich text: `html` holds the formatted document, `body` stays plain text for search and previews.
+  if (!hasColumn(db, 'journal_entries', 'html')) {
+    db.executeSync("ALTER TABLE journal_entries ADD COLUMN html TEXT NOT NULL DEFAULT '';");
+  }
+  db.executeSync('CREATE INDEX IF NOT EXISTS idx_journal_date ON journal_entries(entryDate);');
+
+  // Which calendar event mirrors which task (calendar sync).
+  db.executeSync(`
+    CREATE TABLE IF NOT EXISTS calendar_links (
+      taskId INTEGER PRIMARY KEY,
+      eventId TEXT NOT NULL,
+      calendarId TEXT NOT NULL
     );
   `);
 
@@ -232,6 +261,16 @@ export async function setTaskStatus(id: number, status: Task['status']): Promise
     status,
     status === 'done' ? now : null,
     now,
+    id,
+  ]);
+}
+
+/** Moves a task to a new due date/time (or clears it with null). */
+export async function setTaskDueDate(id: number, dueDate: string | null): Promise<void> {
+  const db = getDb();
+  db.executeSync('UPDATE tasks SET dueDate = ?, updatedAt = ? WHERE id = ?;', [
+    dueDate,
+    new Date().toISOString(),
     id,
   ]);
 }
@@ -464,6 +503,78 @@ export async function deleteTimer(id: number): Promise<void> {
   db.executeSync('DELETE FROM timers WHERE id = ?;', [id]);
 }
 
+// ---- Journal ----
+
+type JournalRow = Omit<JournalEntry, 'tags'> & {tags: string};
+
+function toJournalEntry(row: JournalRow): JournalEntry {
+  return {...row, tags: row.tags ? row.tags.split(',').filter(Boolean) : []};
+}
+
+export async function getJournalEntries(search = ''): Promise<JournalEntry[]> {
+  const db = getDb();
+  const term = search.trim();
+  if (!term) {
+    // The list only needs plain text; skip the (possibly image-heavy) html column.
+    const result = db.executeSync(
+      "SELECT id, title, body, '' AS html, mood, tags, entryDate, createdAt, updatedAt " +
+        'FROM journal_entries ORDER BY entryDate DESC, createdAt DESC LIMIT 1000;',
+    );
+    return rowsOf<JournalRow>(result).map(toJournalEntry);
+  }
+  const like = `%${term.replace(/[\\%_]/g, m => `\\${m}`)}%`;
+  const result = db.executeSync(
+    `SELECT id, title, body, '' AS html, mood, tags, entryDate, createdAt, updatedAt
+     FROM journal_entries
+     WHERE title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\'
+     ORDER BY entryDate DESC, createdAt DESC LIMIT 1000;`,
+    [like, like, like],
+  );
+  return rowsOf<JournalRow>(result).map(toJournalEntry);
+}
+
+export async function getJournalEntry(id: number): Promise<JournalEntry | null> {
+  const db = getDb();
+  const result = db.executeSync('SELECT * FROM journal_entries WHERE id = ?;', [id]);
+  const row = rowsOf<JournalRow>(result)[0];
+  return row ? toJournalEntry(row) : null;
+}
+
+/** Inserts when `id` is omitted, otherwise updates. Returns the entry id. */
+export async function saveJournalEntry(input: JournalInput, id?: number): Promise<number> {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const tags = input.tags.join(',');
+  if (id !== undefined) {
+    db.executeSync(
+      `UPDATE journal_entries
+       SET title = ?, body = ?, html = ?, mood = ?, tags = ?, entryDate = ?, updatedAt = ?
+       WHERE id = ?;`,
+      [input.title, input.body, input.html, input.mood, tags, input.entryDate, now, id],
+    );
+    return id;
+  }
+  const result = db.executeSync(
+    `INSERT INTO journal_entries (title, body, html, mood, tags, entryDate, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
+    [input.title, input.body, input.html, input.mood, tags, input.entryDate, now, now],
+  );
+  return Number(result.insertId);
+}
+
+export async function deleteJournalEntry(id: number): Promise<void> {
+  const db = getDb();
+  db.executeSync('DELETE FROM journal_entries WHERE id = ?;', [id]);
+}
+
+export async function getJournalDays(): Promise<string[]> {
+  const db = getDb();
+  const result = db.executeSync(
+    'SELECT DISTINCT entryDate FROM journal_entries ORDER BY entryDate DESC;',
+  );
+  return rowsOf<{entryDate: string}>(result).map(r => r.entryDate);
+}
+
 // ---- Settings ----
 
 export async function getSetting(key: string): Promise<string | null> {
@@ -480,4 +591,41 @@ export async function setSetting(key: string, value: string): Promise<void> {
      ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
     [key, value],
   );
+}
+
+// ---- Calendar links (task -> calendar event) ----
+
+export interface CalendarLink {
+  taskId: number;
+  eventId: string;
+  calendarId: string;
+}
+
+export async function getCalendarLink(taskId: number): Promise<CalendarLink | null> {
+  const db = getDb();
+  const result = db.executeSync('SELECT * FROM calendar_links WHERE taskId = ?;', [taskId]);
+  return rowsOf<CalendarLink>(result)[0] ?? null;
+}
+
+export async function getAllCalendarLinks(): Promise<CalendarLink[]> {
+  const db = getDb();
+  return rowsOf<CalendarLink>(db.executeSync('SELECT * FROM calendar_links;'));
+}
+
+export async function setCalendarLink(
+  taskId: number,
+  eventId: string,
+  calendarId: string,
+): Promise<void> {
+  const db = getDb();
+  db.executeSync(
+    `INSERT INTO calendar_links (taskId, eventId, calendarId) VALUES (?, ?, ?)
+     ON CONFLICT(taskId) DO UPDATE SET eventId = excluded.eventId, calendarId = excluded.calendarId;`,
+    [taskId, eventId, calendarId],
+  );
+}
+
+export async function deleteCalendarLink(taskId: number): Promise<void> {
+  const db = getDb();
+  db.executeSync('DELETE FROM calendar_links WHERE taskId = ?;', [taskId]);
 }

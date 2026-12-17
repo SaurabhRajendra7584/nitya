@@ -12,6 +12,7 @@ import notifee, {
 import Tts from 'react-native-tts';
 import {completeTask, getSetting, getTasks, snoozeTask} from '../db/database';
 import type {AlertStyle, Task} from '../types';
+import {syncTaskToCalendar} from './calendar';
 import {syncWidget} from './widget';
 
 const DEADLINE_CHANNEL_ID = 'deadlines';
@@ -209,7 +210,7 @@ export async function applyDailyDigest(): Promise<void> {
     {
       id: DIGEST_NOTIFICATION_ID,
       title: `Good morning, ${name === 'Hey' ? 'there' : name}`,
-      body: "Open Do-It to see today's plan.",
+      body: "Open Nitya to see today's plan.",
       android: {channelId: DIGEST_CHANNEL_ID, pressAction: {id: 'default'}},
     },
     {
@@ -258,6 +259,7 @@ export async function cancelTimerNotification(timerId: number): Promise<void> {
 export async function afterTaskChange(task: Task | null): Promise<void> {
   if (task) {
     await scheduleTaskNotifications(task);
+    await syncTaskToCalendar(task);
   }
   await syncWidget();
 }

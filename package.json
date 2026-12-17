@@ -6,6 +6,7 @@
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
+    "build:editor": "node scripts/build-editor.mjs",
     "start": "react-native start",
     "test": "jest",
     "postinstall": "npm --prefix wallet install --no-audit --no-fund",
@@ -25,7 +26,8 @@
     "react-native-gesture-handler": "^3.3.0",
     "react-native-safe-area-context": "^5.10.0",
     "react-native-screens": "^4.28.0",
-    "react-native-tts": "^4.1.1"
+    "react-native-tts": "^4.1.1",
+    "react-native-webview": "^14.0.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

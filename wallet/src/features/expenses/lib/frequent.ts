@@ -1,8 +1,9 @@
-import type { Expense } from '../../../types'
+import type { Expense, PaymentMode } from '../../../types'
 
 export interface FrequentExpense {
   categoryId: number
   accountId: number | null
+  paymentMode: PaymentMode | null
   amountMinor: number
   notes: string
   tags: string[]
@@ -49,6 +50,9 @@ export function findFrequentExpenses(expenses: Expense[], today: string): Freque
     candidates.push({
       categoryId: mostRecent.categoryId,
       accountId: mostRecent.accountId,
+      // Not part of the group key: the same coffee paid by UPI one day and
+      // cash the next is still one habit, so the chip repeats the latest mode.
+      paymentMode: mostRecent.paymentMode ?? null,
       amountMinor: mostRecent.amountMinor,
       notes: mostRecent.notes,
       tags: mostRecent.tags,

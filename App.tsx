@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Linking, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, AppState, Linking, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {
   NavigationContainer,
   DarkTheme,
@@ -18,7 +18,10 @@ import {
   rescheduleAllTaskNotifications,
   setUpNotifications,
 } from './src/services/notifications';
-import {syncWidget} from './src/services/widget';
+import {syncAllTasksToCalendar} from './src/services/calendar';
+import {applyPendingWidgetActions} from './src/services/widgetActions';
+import {getLockConfig, noteBackground, setScribeUnlocked, shouldRelock} from './src/services/lock';
+import LockScreen from './src/components/LockScreen';
 import {openWallet} from './src/services/wallet';
 import HomeScreen from './src/screens/HomeScreen';
 import TaskFormScreen from './src/screens/TaskFormScreen';
@@ -26,6 +29,8 @@ import CategoriesScreen from './src/screens/CategoriesScreen';
 import TimersScreen from './src/screens/TimersScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import StatsScreen from './src/screens/StatsScreen';
+import JournalScreen from './src/screens/JournalScreen';
+import JournalEntryScreen from './src/screens/JournalEntryScreen';
 import {colors} from './src/utils/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -43,13 +48,25 @@ const navTheme = {
   },
 };
 
-/** Handles doit://add, doit://task/<id> (home-screen widget) and doit://wallet[/add] links. */
+/** Makes Do-It (Home) or Scribe (Journal) the only screen, like switching bottom tabs. */
+function showRoot(name: 'Home' | 'Journal') {
+  navigationRef.resetRoot({index: 0, routes: [{name}]});
+}
+
+/** Handles doit://add, today, journal/scribe, task/<id> (widget) and doit://wallet[/add] links. */
 function routeDeepLink(url: string | null) {
   if (!url || !navigationRef.isReady()) {
     return;
   }
   if (url.startsWith('doit://add')) {
     navigationRef.navigate('TaskForm');
+  } else if (url.startsWith('doit://journal/new') || url.startsWith('doit://scribe/new')) {
+    showRoot('Journal');
+    navigationRef.navigate('JournalEntry');
+  } else if (url.startsWith('doit://journal') || url.startsWith('doit://scribe')) {
+    showRoot('Journal');
+  } else if (url.startsWith('doit://today')) {
+    showRoot('Home');
   } else if (url.startsWith('doit://wallet')) {
     openWallet(url.startsWith('doit://wallet/add'));
   } else {
@@ -63,6 +80,7 @@ function routeDeepLink(url: string | null) {
 function App() {
   const [ready, setReady] = useState(false);
   const [initFailed, setInitFailed] = useState(false);
+  const [appLocked, setAppLocked] = useState(false);
   const pendingUrl = useRef<string | null>(null);
 
   useEffect(() => {
@@ -84,12 +102,31 @@ function App() {
       } catch (err) {
         console.error('Failed to set up notifications', err);
       }
-      syncWidget();
+      applyPendingWidgetActions();
+      syncAllTasksToCalendar();
       pendingUrl.current = (await Linking.getInitialURL()) ?? null;
+      try {
+        setAppLocked((await getLockConfig()).app);
+      } catch {}
       setReady(true);
     })();
 
     const linkSub = Linking.addEventListener('url', ({url}) => routeDeepLink(url));
+    // Ticks made on the widget while the app was in the background.
+    const appStateSub = AppState.addEventListener('change', state => {
+      if (state === 'background') {
+        noteBackground();
+      } else if (state === 'active') {
+        applyPendingWidgetActions();
+        // Locks come back after the app has been away for a while.
+        if (shouldRelock()) {
+          setScribeUnlocked(false);
+          getLockConfig()
+            .then(cfg => setAppLocked(cfg.app))
+            .catch(() => {});
+        }
+      }
+    });
     const unsubscribe = notifee.onForegroundEvent(event => {
       handleNotificationEvent(event).catch(err =>
         console.error('Failed to handle notification event', err),
@@ -97,6 +134,7 @@ function App() {
     });
     return () => {
       linkSub.remove();
+      appStateSub.remove();
       unsubscribe();
     };
   }, []);
@@ -106,7 +144,7 @@ function App() {
       <View style={styles.loading}>
         <Text style={styles.errorTitle}>Something went wrong</Text>
         <Text style={styles.errorText}>
-          We couldn't start the app's storage. Please close and reopen Do-It.
+          We couldn't start the app's storage. Please close and reopen Nitya.
         </Text>
       </View>
     );
@@ -137,14 +175,37 @@ function App() {
               headerTintColor: colors.text,
               contentStyle: {backgroundColor: colors.background},
             }}>
-            <Stack.Screen name="Home" component={HomeScreen} options={{headerShown: false}} />
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{headerShown: false, animation: 'fade'}}
+            />
             <Stack.Screen name="TaskForm" component={TaskFormScreen} options={{title: 'Task'}} />
             <Stack.Screen name="Categories" component={CategoriesScreen} options={{title: 'Categories'}} />
             <Stack.Screen name="Timers" component={TimersScreen} options={{title: 'Focus timers'}} />
             <Stack.Screen name="Profile" component={ProfileScreen} options={{title: 'Settings'}} />
             <Stack.Screen name="Stats" component={StatsScreen} options={{title: 'Insights'}} />
+            <Stack.Screen
+              name="Journal"
+              component={JournalScreen}
+              options={{title: 'Scribe', headerBackVisible: false, animation: 'fade'}}
+            />
+            <Stack.Screen
+              name="JournalEntry"
+              component={JournalEntryScreen}
+              options={{title: 'Entry'}}
+            />
           </Stack.Navigator>
         </NavigationContainer>
+        {appLocked && (
+          <LockScreen
+            mode="unlock"
+            onUnlocked={() => {
+              setAppLocked(false);
+              setScribeUnlocked(true);
+            }}
+          />
+        )}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

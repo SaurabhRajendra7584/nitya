@@ -6,9 +6,13 @@ import type {
   Debt,
   DebtPayment,
   Expense,
+  Goal,
   MonthlyIncome,
   PassiveIncomeEntry,
+  Person,
+  PersonEntry,
   Preferences,
+  Receipt,
   RecurringRule,
   Transfer,
 } from '../../types'
@@ -25,9 +29,14 @@ export interface DatabaseSnapshot {
   passiveIncome: PassiveIncomeEntry[]
   debts: Debt[]
   debtPayments: DebtPayment[]
+  receipts: Receipt[]
+  people: Person[]
+  personEntries: PersonEntry[]
+  goals: Goal[]
 }
 
-export async function dumpDatabase(): Promise<DatabaseSnapshot> {
+export async function dumpDatabase(options: { includeReceipts?: boolean } = {}): Promise<DatabaseSnapshot> {
+  const includeReceipts = options.includeReceipts ?? true
   const [
     categories,
     expenses,
@@ -40,6 +49,10 @@ export async function dumpDatabase(): Promise<DatabaseSnapshot> {
     passiveIncome,
     debts,
     debtPayments,
+    receipts,
+    people,
+    personEntries,
+    goals,
   ] = await Promise.all([
     db.categories.toArray(),
     db.expenses.toArray(),
@@ -52,6 +65,10 @@ export async function dumpDatabase(): Promise<DatabaseSnapshot> {
     db.passiveIncome.toArray(),
     db.debts.toArray(),
     db.debtPayments.toArray(),
+    includeReceipts ? db.receipts.toArray() : Promise.resolve([] as Receipt[]),
+    db.people.toArray(),
+    db.personEntries.toArray(),
+    db.goals.toArray(),
   ])
 
   return {
@@ -66,6 +83,10 @@ export async function dumpDatabase(): Promise<DatabaseSnapshot> {
     passiveIncome,
     debts,
     debtPayments,
+    receipts,
+    people,
+    personEntries,
+    goals,
   }
 }
 
@@ -79,7 +100,10 @@ export async function dumpDatabase(): Promise<DatabaseSnapshot> {
  * unique-index violation) rolls the whole thing back rather than leaving the
  * database half-wiped.
  */
-export async function restoreDatabase(snapshot: DatabaseSnapshot): Promise<void> {
+export async function restoreDatabase(
+  snapshot: DatabaseSnapshot,
+  options: { keepReceipts?: boolean } = {},
+): Promise<void> {
   // Array form: Dexie's variadic overloads stop at five tables.
   await db.transaction(
     'rw',
@@ -95,6 +119,10 @@ export async function restoreDatabase(snapshot: DatabaseSnapshot): Promise<void>
       db.passiveIncome,
       db.debts,
       db.debtPayments,
+      db.receipts,
+      db.people,
+      db.personEntries,
+      db.goals,
     ],
     async () => {
       await Promise.all([
@@ -109,6 +137,11 @@ export async function restoreDatabase(snapshot: DatabaseSnapshot): Promise<void>
         db.passiveIncome.clear(),
         db.debts.clear(),
         db.debtPayments.clear(),
+        // A safety-copy restore carries no photos, so the ones on the device stay.
+        options.keepReceipts ? Promise.resolve() : db.receipts.clear(),
+        db.people.clear(),
+        db.personEntries.clear(),
+        db.goals.clear(),
       ])
 
       await Promise.all([
@@ -123,7 +156,16 @@ export async function restoreDatabase(snapshot: DatabaseSnapshot): Promise<void>
         db.passiveIncome.bulkPut(snapshot.passiveIncome),
         db.debts.bulkPut(snapshot.debts),
         db.debtPayments.bulkPut(snapshot.debtPayments),
+        options.keepReceipts ? Promise.resolve() : db.receipts.bulkPut(snapshot.receipts),
+        db.people.bulkPut(snapshot.people),
+        db.personEntries.bulkPut(snapshot.personEntries),
+        db.goals.bulkPut(snapshot.goals),
       ])
+
+      if (options.keepReceipts) {
+        const expenseIds = new Set(snapshot.expenses.map((expense) => expense.id))
+        await db.receipts.filter((receipt) => !expenseIds.has(receipt.expenseId)).delete()
+      }
     },
   )
 }

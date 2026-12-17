@@ -7,6 +7,8 @@ export interface ParsedStatementRow {
   direction: StatementDirection
   /** False when the parser had to guess the direction — surfaced so the review table can flag it. */
   directionIsConfident: boolean
+  /** Running balance after this row, when the statement shows one — used to infer debit/credit. */
+  balanceMinor?: number | null
 }
 
 export interface StatementParseResult {

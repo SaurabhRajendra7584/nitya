@@ -20,6 +20,10 @@ export interface Account {
   color: string
   isArchived: boolean
   sortOrder: number
+  /** Card accounts only: day of month the statement closes (1-28). */
+  statementDay?: number | null
+  /** Card accounts only: day of month the bill is due (1-28). */
+  dueDay?: number | null
   createdAt: number
   updatedAt: number
 }
@@ -35,20 +39,36 @@ export interface Transfer {
   updatedAt: number
 }
 
-/** Single-row table (id 1). Lives in the database so backups carry it. */
 /** Two-decimal currencies only — every amount is stored as integer hundredths. */
 export type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'SGD' | 'AUD' | 'CAD'
 
+/** Single-row table (id 1). Lives in the database so backups carry it. */
 export interface Preferences {
   id: number
   displayName: string
   defaultAccountId: number | null
   /** Display currency. Absent on rows saved before it existed — read as INR. */
   currency?: CurrencyCode
+  /** Extra payment modes beyond the built-ins. Absent until the first one is added. */
+  customPaymentModes?: CustomPaymentMode[]
   updatedAt: number
 }
 
-export type PaymentMode = 'cash' | 'card' | 'upi' | 'psh'
+/** A built-in mode (cash, card, upi, psh) or a custom one the user added — stored as its slug. */
+export type PaymentMode = string
+
+export interface CustomPaymentMode {
+  value: string
+  label: string
+}
+
+/** A photo of a bill, kept as a downscaled JPEG data URL so it travels inside backups. */
+export interface Receipt {
+  id: number
+  expenseId: number
+  dataUrl: string
+  createdAt: number
+}
 
 export interface Expense {
   id: number
@@ -91,6 +111,8 @@ export interface RecurringRule {
   label: string
   templateCategoryId: number
   templateAccountId: number | null
+  /** Absent on rules saved before payment modes reached recurring rules — read as null. */
+  templatePaymentMode?: PaymentMode | null
   templateAmountMinor: number
   templateNotes: string
   templateTags: string[]
@@ -148,6 +170,53 @@ export interface Debt {
   accountId: number | null
   notes: string
   isSettled: boolean
+  createdAt: number
+  updatedAt: number
+}
+
+/**
+ * Someone the user swaps money with outside of ordinary spending — a friend,
+ * a relative, a landlord. Kept as its own ledger instead of a category so the
+ * "who owes whom" balance stays visible until it is settled.
+ */
+export interface Person {
+  id: number
+  name: string
+  note: string
+  /** Their UPI id (name@bank), for a one-tap "Pay via UPI" when the user owes them. */
+  upiId?: string
+  /** Day (yyyy-MM-dd) to be reminded about whatever is still pending with this person. */
+  remindOn: string | null
+  createdAt: number
+  updatedAt: number
+}
+
+/** Money the user is putting aside for something — a trip, a phone, an emergency fund. */
+export interface Goal {
+  id: number
+  name: string
+  targetMinor: number
+  savedMinor: number
+  /** Day (yyyy-MM-dd) the user wants to be there by, if any. */
+  deadline: string | null
+  createdAt: number
+  updatedAt: number
+}
+
+/** 'gave' = money went from the user to the person; 'got' = money came from the person to the user. */
+export type PersonEntryDirection = 'gave' | 'got'
+
+export interface PersonEntry {
+  id: number
+  personId: number
+  direction: PersonEntryDirection
+  amountMinor: number
+  date: string
+  note: string
+  /** Optional label (e.g. Borrowing, Lending). Only a label: these entries never count as spending. */
+  categoryId: number | null
+  /** Optional: the account the cash moved through. Null = not tracked in any account. */
+  accountId: number | null
   createdAt: number
   updatedAt: number
 }

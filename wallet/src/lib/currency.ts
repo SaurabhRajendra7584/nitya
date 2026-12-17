@@ -68,3 +68,15 @@ export function toMinor(input: string): number {
 export function toEditableAmount(amountMinor: number): string {
   return (amountMinor / 100).toString()
 }
+
+/** "INR 1,234.50" — the ISO code instead of a symbol, for output (like a PDF's built-in fonts) that can't draw ₹. */
+export function formatMinorPlain(amountMinor: number): string {
+  const locale = CURRENCIES.find((currency) => currency.code === displayCurrency)?.locale ?? 'en-IN'
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: displayCurrency,
+    currencyDisplay: 'code',
+  })
+    .format(amountMinor / 100)
+    .replace(/\u00a0/g, ' ')
+}

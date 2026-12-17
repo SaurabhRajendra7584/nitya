@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Do-It – Aurora Focus + Date Orb (interactive mockup)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--cy:#00F0FF;--mg:#FF2BD6;--vi:#8B5CF6;--lime:#B6FF3B;--red:#FF4D6D;--amb:#FFB020}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#16171C;color:#EDEDF2;padding:30px 16px 60px}
+h1{text-align:center;font-size:22px}.sub{text-align:center;color:#9A9CA8;font-size:14px;margin:6px 0 26px}
+.row{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;align-items:flex-start}
+.cap{text-align:center;font-weight:800;font-size:13px;margin-bottom:4px}.cap2{text-align:center;color:#9A9CA8;font-size:12px;margin-bottom:10px;max-width:340px}
+.ph{width:340px;height:700px;border-radius:38px;border:8px solid #2A2B33;background:#000;position:relative;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px #000}
+/* aurora on pure black */
+.glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;transition:transform 1.2s ease,opacity .6s}
+.g1{width:260px;height:260px;background:var(--vi);left:-90px;top:-60px}
+.g2{width:240px;height:240px;background:var(--cy);right:-110px;top:230px;opacity:.28}
+.g3{width:220px;height:220px;background:var(--mg);left:-70px;bottom:40px;opacity:.3}
+.ph.open .g1{transform:translate(40px,30px)}.ph.open .g2{transform:translate(-50px,-40px);opacity:.4}
+.sb{position:relative;z-index:3;height:28px;display:flex;justify-content:space-between;padding:9px 22px 0;font-size:11px;font-weight:600}
+.scr{position:absolute;left:0;right:0;top:28px;bottom:0;padding:10px 22px 0;transition:transform .55s cubic-bezier(.2,.9,.25,1),filter .45s,opacity .45s}
+.ph.open .scr{transform:translateX(-26px) scale(.965);filter:blur(1.5px);opacity:.75}
+.hello{font-size:14px;color:#A3A6B8;font-weight:500}
+.dtitle{font-size:12px;letter-spacing:2px;color:var(--cy);font-weight:700;margin-top:3px;text-transform:uppercase}
+.kick{margin-top:40px;font-size:12px;letter-spacing:2px;color:#8E91A3;font-weight:700;text-transform:uppercase}
+.now{margin-top:10px;font-size:39px;line-height:1.04;font-weight:800;letter-spacing:-1.4px;max-width:250px;text-shadow:0 0 26px rgba(139,92,246,.55)}
+.meta{margin-top:12px;font-size:13px;color:#A3A6B8}
+.btns{display:flex;gap:10px;margin-top:22px;max-width:260px}
+.btn{flex:1;text-align:center;padding:14px 0;border-radius:999px;font-weight:700;font-size:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}
+.btn.p{background:linear-gradient(135deg,var(--vi),var(--cy));border:0;color:#000;box-shadow:0 0 24px rgba(0,240,255,.35)}
+.later{margin-top:30px}.later h6{font-size:11px;letter-spacing:2px;color:#70738A;margin-bottom:8px}
+.gc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);border-radius:20px;padding:12px 14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;max-width:262px}
+.gc h4{font-size:14px;font-weight:650}.gc small{font-size:11.5px;color:#9A9DB2}
+.tag{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.4px}
+.t-h{background:rgba(255,77,109,.16);color:var(--red)}.t-m{background:rgba(255,176,32,.16);color:var(--amb)}.t-l{background:rgba(182,255,59,.14);color:var(--lime)}.t-d{background:rgba(255,255,255,.08);color:#9A9DB2}
+.done h4{text-decoration:line-through;color:#6B6E82}
+/* dock */
+.dock{position:absolute;left:28px;right:28px;bottom:16px;height:60px;border-radius:30px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:space-around;z-index:6}
+.dock div{width:46px;height:46px;border-radius:23px;display:grid;place-items:center;color:#9A9DB2}
+.dock .on{background:linear-gradient(135deg,var(--vi),var(--cy));color:#000;box-shadow:0 0 22px rgba(0,240,255,.4)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* scrim */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .4s;z-index:4}
+.ph.open .scrim{opacity:1;pointer-events:auto}
+/* DATE RAIL */
+.rail{position:absolute;right:10px;top:calc(50% - 30px);transform:translateY(-50%);width:56px;height:56px;border-radius:28px;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+ background:rgba(255,255,255,0);border:1px solid rgba(255,255,255,0);backdrop-filter:blur(0);transition:height .55s cubic-bezier(.34,1.45,.5,1),background .4s,border-color .4s,box-shadow .5s,backdrop-filter .4s;touch-action:none;cursor:grab}
+.ph.open .rail{height:496px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);backdrop-filter:blur(20px);box-shadow:0 0 50px rgba(139,92,246,.35)}
+.ch{width:56px;height:22px;display:grid;place-items:center;color:#8E91A3;font-size:11px;font-weight:800;flex:none;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s cubic-bezier(.34,1.5,.5,1)}
+.ph.open .ch{opacity:1;transform:none;transition-delay:.25s}
+.ball{width:44px;height:44px;border-radius:22px;flex:none;margin:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;line-height:1;position:relative;
+ opacity:0;transform:scale(.2);transition:opacity .28s,transform .5s cubic-bezier(.34,1.6,.5,1),background .25s;background:rgba(255,255,255,.07);color:#DADCEA}
+.ball small{font-size:8.5px;font-weight:700;letter-spacing:.6px;opacity:.65;margin-top:2px}
+.ball .dots{position:absolute;bottom:3px;display:flex;gap:2px}.ball .dots i{width:3px;height:3px;border-radius:2px;background:var(--cy)}
+.ball.past{color:#8E91A3}.ball.past .dots i{background:#5B5E72}
+.ball.mstart{box-shadow:inset 0 0 0 1.5px var(--mg)}
+.ball.c{opacity:1;transform:scale(1);width:50px;height:50px;border-radius:25px;background:linear-gradient(135deg,var(--vi),var(--cy));color:#000;box-shadow:0 0 26px rgba(0,240,255,.5);font-size:18px}
+.ball.c small{opacity:.8}.ball.c .dots i{background:#000}
+.ph.open .ball{opacity:1;transform:scale(1);transition-delay:calc(var(--d)*55ms)}
+.ph.open .ball.d3{opacity:.82}.ph.open .ball.d4{opacity:.55;transform:scale(.88)}
+.ph.open .ball.c{transform:scale(1)}
+.ph:not(.open) .ball:not(.c){transition-delay:0s}
+.mchip{position:absolute;right:76px;top:calc(50% - 30px);transform:translateY(-50%) translateX(10px);z-index:7;font-size:12px;font-weight:800;letter-spacing:2px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s .15s,transform .45s .15s cubic-bezier(.34,1.5,.5,1)}
+.ph.open .mchip{opacity:1;transform:translateY(-50%)}
+.today{position:absolute;right:76px;top:calc(50% + 40px);z-index:7;font-size:11px;font-weight:800;letter-spacing:1px;color:#000;background:var(--lime);padding:7px 13px;border-radius:999px;opacity:0;pointer-events:none;transform:translateX(10px);transition:opacity .3s,transform .4s;box-shadow:0 0 18px rgba(182,255,59,.5)}
+.ph.open.away .today{opacity:1;pointer-events:auto;transform:none;cursor:pointer}
+.hint{position:absolute;left:22px;bottom:92px;font-size:11px;color:#6B6E82;letter-spacing:.5px;transition:opacity .3s}
+.ph.open .hint{opacity:0}
+.note{max-width:900px;margin:40px auto 0;background:#1E1F26;border:1px solid #2E2F39;border-radius:20px;padding:24px 28px;font-size:14px;line-height:1.75;color:#C7C9D6}
+.note h3{color:#fff;margin-bottom:8px;font-size:16px}.note b{color:#fff}.note li{margin-left:18px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+
+/* ===== PURE BLACK, white/off-white only. No gradients, no glow. ===== */
+:root{--cy:#F2F2F2;--mg:#F2F2F2;--vi:#F2F2F2;--lime:#F2F2F2;--red:#F2F2F2;--amb:#F2F2F2}
+.glow{display:none!important}
+.dtitle{color:#F2F2F2}
+.now{text-shadow:none;color:#fff}
+.btn{background:transparent;border:1px solid #3A3A3A;backdrop-filter:none;color:#F2F2F2}
+.btn.p{background:#F2F2F2;border:0;color:#000;box-shadow:none}
+.gc{background:#0D0D0D;border:1px solid #262626;backdrop-filter:none}
+.tag{background:transparent!important;border:1px solid #3A3A3A;color:#BDBDBD!important}
+.t-h{border-color:#F2F2F2;color:#fff!important}
+.done h4{color:#6A6A6A}
+.dock{background:#0D0D0D;border:1px solid #2A2A2A;backdrop-filter:none}
+.dock .on{background:#F2F2F2;color:#000;box-shadow:none}
+.dock div{color:#7A7A7A}.dock .on{color:#000}
+.scrim{background:rgba(0,0,0,.6)}
+.ph.open .rail{background:#0D0D0D;border-color:#2E2E2E;backdrop-filter:none;box-shadow:none}
+.ball{background:#161616;color:#D8D8D8}
+.ball .dots i{background:#F2F2F2}
+.ball.past{color:#6A6A6A}.ball.past .dots i{background:#4A4A4A}
+.ball.mstart{box-shadow:inset 0 0 0 1.5px #F2F2F2}
+.ball.c{background:#F2F2F2;color:#000;box-shadow:none}
+.ball.c .dots i{background:#000}
+.mchip{background:#0D0D0D;border:1px solid #2E2E2E;backdrop-filter:none}
+.today{background:#F2F2F2;color:#000;box-shadow:none}
+.ph{border-color:#222}
+.ph.open .scr{filter:none}
+.note .sw{display:none}
+</style></head><body>
+<h1>Do-It &mdash; Aurora Focus + Date Orb</h1>
+<div class="sub">Interactive. Tap the glowing date ball on the right edge. Then drag/scroll it, or tap any date.</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="wl" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></symbol>
+<symbol id="pn" viewBox="0 0 24 24"><path d="M4 20l4-1 10-10a2.1 2.1 0 00-3-3L5 16l-1 4z"/></symbol>
+</defs></svg>
+
+<div class="row">
+ <div><div class="cap">1 &middot; Closed &mdash; tap the ball</div><div class="cap2">The orb shows the selected date. Everything else is calm and black.</div><div class="ph" id="p1"></div></div>
+ <div><div class="cap">2 &middot; Exploded &mdash; plan any day</div><div class="cap2">Today in the middle, 4 days above, 4 below. Drag or scroll for more. Works across months.</div><div class="ph open" id="p2"></div></div>
+</div>
+
+<div class="note">
+<h3>Core idea (updated)</h3>
+<b>Pure black. White ink. Nothing else.</b> No gradients, no glow, no colour. The whole screen is black; every element is white or off-white. Hierarchy comes from size, weight and brightness only.
+<ul style="margin-top:8px">
+<li><b>Focus hero</b>: greeting, then the next task in huge white type, with Snooze (outlined) and Start focus (solid white).</li>
+<li><b>Cards and dock</b>: near-black surfaces (#0D0D0D) with thin grey outlines. Floating pill dock, active tab is a solid white circle.</li>
+<li><b>Date orb</b>: a white ball with today's date on the right edge. Tap and it springs open into a rail: selected date in the middle (solid white), 4 above, 4 below, dots for task count, past dates dimmed, a white ring on the 1st of each month.</li>
+<li><b>Time travel</b>: drag/scroll to move day by day, arrows jump a month, "Today" chip returns. The whole screen switches to that day.</li>
+<li><b>Priority</b> without colour: High gets a bright white outline, Medium/Low are dim grey outlines.</li>
+</ul></div>
+<script>
+const TODAY=new Date(2026,11,14), MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const M3=m=>MON[m].slice(0,3), WD=['SUN','MON','TUE','WED','THU','FRI','SAT'], WDF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const POOL=[['Review sprint board','11:30','m','Work'],['Gym — legs day','19:00','l','Health'],['Call the dentist','10:00','m','Personal'],['Write Q4 report','14:30','h','Work'],['Pay electricity bill','17:00','h','Wallet'],['Read 20 pages','21:00','l','Study'],['Team standup','09:30','m','Work'],['Buy groceries','18:15','l','Personal'],['Plan next week','16:00','m','Work']];
+const same=(a,b)=>a.getFullYear()==b.getFullYear()&&a.getMonth()==b.getMonth()&&a.getDate()==b.getDate();
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-TODAY)/864e5);
+function tasksFor(d){
+  if(same(d,TODAY))return [{t:'Call the bank',time:'09:10',p:'m',c:'Personal',done:true},{t:'Submit GST invoice',time:'Overdue',p:'h',c:'Work',late:true},...[POOL[0],POOL[1]].map(x=>({t:x[0],time:x[1],p:x[2],c:x[3]}))];
+  const s=d.getFullYear()*372+d.getMonth()*31+d.getDate(), n=(s*7)%5; // 0..4
+  const out=[];for(let i=0;i<n;i++){const x=POOL[(s+i*3)%POOL.length];out.push({t:x[0],time:x[1],p:x[2],c:x[3],done:diff(d)<0&&(s+i)%5!==0});}
+  return out.sort((a,b)=>a.time<b.time?-1:1);
+}
+const tag={h:['t-h','High'],m:['t-m','Medium'],l:['t-l','Low']};
+
+function mount(root){
+  let sel=new Date(TODAY), open=root.classList.contains('open');
+  root.innerHTML=`
+  <div class="sb"><span>9:41</span><span>5G &#9646;&#9646;&#9646;</span></div>
+  <div class="scr"></div><div class="hint">Tap the ball &rarr;</div>
+  <div class="scrim"></div>
+  <div class="mchip"></div><div class="today">&#8635; TODAY</div>
+  <div class="rail"></div>
+  <div class="dock"><div class="on"><svg class="i"><use href="#ck"/></svg></div><div><svg class="i"><use href="#wl"/></svg></div><div><svg class="i"><use href="#pn"/></svg></div></div>`;
+  const scr=root.querySelector('.scr'),rail=root.querySelector('.rail'),chip=root.querySelector('.mchip'),todayBtn=root.querySelector('.today');
+  function render(){
+    root.classList.toggle('away',!same(sel,TODAY));
+    const k=diff(sel),ts=tasksFor(sel),isT=k===0;
+    const nextI=ts.findIndex(x=>!x.done&&!x.late), hero=isT?ts[nextI]:ts.find(x=>!x.done)||ts[0];
+    const rest=ts.filter(x=>x!==hero);
+    let head=isT?'Good morning, Saurabh':(k<0?'Looking back':'Planning ahead');
+    let ttl=isT?'Today · '+WDF[sel.getDay()]+' '+sel.getDate()+' '+M3(sel.getMonth()):WDF[sel.getDay()]+' '+sel.getDate()+' '+M3(sel.getMonth())+(Math.abs(k)>1?' · '+(k<0?-k+' days ago':'in '+k+' days'):(k<0?' · yesterday':' · tomorrow'));
+    let h=`<div class="hello">${head}</div><div class="dtitle">${ttl}</div>`;
+    if(!ts.length){h+=`<div class="kick">${k<0?'Nothing logged':'Free day'}</div><div class="now">${k<0?'A quiet day.':'Nothing planned yet.'}</div><div class="meta">${k<0?'No tasks were scheduled.':'Tap + to plan this day.'}</div>`;}
+    else{
+      const done=ts.filter(x=>x.done).length;
+      h+=`<div class="kick">${isT?'Up next · '+hero.time:(k<0?done+' of '+ts.length+' completed':'First up · '+hero.time)}</div>
+      <div class="now">${hero.t}</div><div class="meta">${hero.c} · ${tag[hero.p][1]} priority</div>
+      <div class="btns">${k<0?'<div class="btn">Review</div>':'<div class="btn">'+(isT?'Snooze':'Move')+'</div><div class="btn p">'+(isT?'Start focus':'Edit')+'</div>'}</div>
+      <div class="later"><h6>${isT?'LATER TODAY':(k<0?'ALSO ON THIS DAY':'ALSO PLANNED')}</h6>${rest.map(x=>`<div class="gc ${x.done?'done':''}"><div><h4>${x.t}</h4><small>${x.late?'Overdue':x.time} · ${x.c}</small></div><span class="tag ${x.done?'t-d':tag[x.p][0]}">${x.done?'Done':tag[x.p][1]}</span></div>`).join('')}</div>`;
+    }
+    scr.innerHTML=h;
+    // rail
+    let r=`<div class="ch" data-j="-30">&#9650; ${M3(add(sel,-30).getMonth())}</div>`;
+    for(let o=-4;o<=4;o++){const d=add(sel,o),n=tasksFor(d).length,dist=Math.abs(o);
+      r+=`<div class="ball ${o===0?'c':''} ${diff(d)<0?'past':''} ${d.getDate()===1?'mstart':''} ${dist===3?'d3':''} ${dist===4?'d4':''}" data-o="${o}" style="--d:${dist}">${d.getDate()}<small>${WD[d.getDay()]}</small><span class="dots">${'<i></i>'.repeat(Math.min(n,3))}</span></div>`;}
+    r+=`<div class="ch" data-j="30">&#9660; ${M3(add(sel,30).getMonth())}</div>`;
+    rail.innerHTML=r;
+    chip.textContent=MON[sel.getMonth()]+' '+sel.getFullYear();
+  }
+  function setOpen(v){open=v;root.classList.toggle('open',v);}
+  rail.addEventListener('click',e=>{
+    const b=e.target.closest('.ball'),c=e.target.closest('.ch');
+    if(drag.moved)return;
+    if(!open){setOpen(true);return;}
+    if(c){sel=add(sel,+c.dataset.j);render();return;}
+    if(b){const o=+b.dataset.o;if(o===0)setOpen(false);else{sel=add(sel,o);render();}}
+  });
+  root.querySelector('.scrim').addEventListener('click',()=>setOpen(false));
+  todayBtn.addEventListener('click',()=>{sel=new Date(TODAY);render();});
+  rail.addEventListener('wheel',e=>{if(!open)return;e.preventDefault();sel=add(sel,e.deltaY>0?1:-1);render();},{passive:false});
+  const drag={y:0,acc:0,on:false,moved:false};
+  rail.addEventListener('pointerdown',e=>{drag.on=true;drag.y=e.clientY;drag.acc=0;drag.moved=false;});
+  window.addEventListener('pointermove',e=>{if(!drag.on||!open)return;const dy=e.clientY-drag.y;drag.y=e.clientY;drag.acc+=dy;
+    while(Math.abs(drag.acc)>=40){const s=drag.acc>0?-1:1;sel=add(sel,s);drag.acc-=s*-40;drag.moved=true;render();}});
+  window.addEventListener('pointerup',()=>{drag.on=false;setTimeout(()=>drag.moved=false,0);});
+  render();
+}
+document.querySelectorAll('.ph').forEach(mount);
+</script></body></html>

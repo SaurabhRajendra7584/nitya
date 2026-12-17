@@ -61,7 +61,12 @@ export async function syncWidget(): Promise<void> {
       t => t.status === 'done' && t.completedAt && new Date(t.completedAt) >= startOfToday,
     ).length;
 
-    const items: WidgetItem[] = relevant.slice(0, 6).map(t => {
+    // Soonest first (overdue, then today, then tomorrow); pinned tasks without a date go last.
+    const dueMs = (t: (typeof relevant)[number]) =>
+      t.dueDate ? new Date(t.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+    const ordered = [...relevant].sort((a, b) => dueMs(a) - dueMs(b));
+
+    const items: WidgetItem[] = ordered.slice(0, 12).map(t => {
       const d = t.dueDate ? formatDue(new Date(t.dueDate), now) : {label: 'Pinned', overdue: false};
       return {
         id: t.id,

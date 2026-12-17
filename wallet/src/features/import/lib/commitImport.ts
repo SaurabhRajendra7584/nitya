@@ -29,7 +29,7 @@ export async function commitImport(rows: ReviewRow[], accountId: number | null):
         date: row.date,
         categoryId: row.categoryId,
         accountId,
-        paymentMode: null,
+        paymentMode: row.paymentMode,
         tags: [],
         notes: row.description,
         recurringRuleId: null,

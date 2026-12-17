@@ -1,6 +1,6 @@
-import { fallbackCategoryId, guessCategoryId, looksLikeSalary } from './categorize'
+import { fallbackCategoryId, guessCategoryId, guessPaymentMode, looksLikeSalary } from './categorize'
 import type { StatementDirection } from './statementTypes'
-import type { Category } from '../../../types'
+import type { Category, PaymentMode } from '../../../types'
 import type { ParsedStatementRow } from './statementTypes'
 
 export interface ReviewRow {
@@ -13,6 +13,8 @@ export interface ReviewRow {
   include: boolean
   /** Only meaningful for debit rows. */
   categoryId: number | null
+  /** Only meaningful for debit rows. Guessed from the narration even for credits, so flipping the direction keeps it. */
+  paymentMode: PaymentMode | null
   /** Only meaningful for credit rows: salary goes to main income, everything else to the passive income ledger. */
   isSalary: boolean
   /** An entry with the same date and amount is already recorded — left unticked so it isn't doubled. */
@@ -35,6 +37,7 @@ export function buildReviewRows(
     isLikelyDuplicate: duplicateFlags[index] ?? false,
     categoryId:
       row.direction === 'debit' ? (guessCategoryId(row.description, categories) ?? fallbackCategoryId(categories)) : null,
+    paymentMode: guessPaymentMode(row.description),
     isSalary: row.direction === 'credit' && looksLikeSalary(row.description),
   }))
 }

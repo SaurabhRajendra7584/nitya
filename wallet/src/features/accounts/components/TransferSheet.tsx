@@ -6,19 +6,33 @@ import { todayKey } from '../../../lib/dates'
 import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
 import { AccountPicker } from './AccountPicker'
 import type { Account } from '../../../types'
+import { DateField } from '../../../components/ui/DateField'
+
+export interface TransferPreset {
+  fromAccountId?: number | null
+  toAccountId?: number | null
+  amount?: string
+  notes?: string
+}
 
 export function TransferSheet({
   accounts,
   onClose,
+  preset,
 }: {
   accounts: Account[]
   onClose: () => void
+  preset?: TransferPreset
 }) {
-  const [fromAccountId, setFromAccountId] = useState<number | null>(accounts[0]?.id ?? null)
-  const [toAccountId, setToAccountId] = useState<number | null>(accounts[1]?.id ?? null)
-  const [amount, setAmount] = useState('')
+  const [fromAccountId, setFromAccountId] = useState<number | null>(
+    preset?.fromAccountId !== undefined ? preset.fromAccountId : (accounts[0]?.id ?? null),
+  )
+  const [toAccountId, setToAccountId] = useState<number | null>(
+    preset?.toAccountId !== undefined ? preset.toAccountId : (accounts[1]?.id ?? null),
+  )
+  const [amount, setAmount] = useState(preset?.amount ?? '')
   const [date, setDate] = useState(todayKey())
-  const [notes, setNotes] = useState('')
+  const [notes, setNotes] = useState(preset?.notes ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const { backdropProps, dialogProps } = useSheetDismiss(onClose)
@@ -105,11 +119,9 @@ export function TransferSheet({
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Date</label>
-            <input
-              type="date"
+            <DateField
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
             />
           </div>
 

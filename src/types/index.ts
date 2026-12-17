@@ -70,8 +70,33 @@ export interface DayStat {
   count: number;
 }
 
+export type JournalMood = 'great' | 'good' | 'okay' | 'low' | 'rough';
+
+export interface JournalEntry {
+  id: number;
+  title: string;
+  body: string; // plain text, used for search, previews and word count
+  html: string; // formatted document ('' for entries written before rich text)
+  mood: JournalMood | null;
+  tags: string[];
+  entryDate: string; // local day, YYYY-MM-DD
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JournalInput {
+  title: string;
+  body: string;
+  html: string;
+  mood: JournalMood | null;
+  tags: string[];
+  entryDate: string;
+}
+
 export type RootStackParamList = {
   Home: undefined;
+  Journal: undefined;
+  JournalEntry: {entryId?: number; date?: string; title?: string} | undefined;
   TaskForm: {taskId?: number; prefillTitle?: string} | undefined;
   Categories: undefined;
   Timers: undefined;

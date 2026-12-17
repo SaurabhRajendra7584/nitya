@@ -1,4 +1,5 @@
 import { parseStatementAmountMinor } from './parseAmount'
+import { inferDirectionsFromBalance } from './inferDirection'
 import { parseStatementDate } from './parseStatementDate'
 import type { ParsedStatementRow, StatementParseResult } from './statementTypes'
 
@@ -91,6 +92,8 @@ function parseLine(line: string): ParsedStatementRow | null {
 
   // Two columns: read as (amount, balance) — direction guessed from any
   // nearby Dr/Cr wording, defaulting to debit (the more common statement row).
+  const balanceMinor =
+    amounts.length >= 2 ? Math.abs(parseStatementAmountMinor(amounts[amounts.length - 1]) ?? 0) : null
   const primaryRaw = amounts[0]
   const primaryMinor = Math.abs(parseStatementAmountMinor(primaryRaw) ?? 0)
   if (primaryMinor <= 0) return null
@@ -104,6 +107,7 @@ function parseLine(line: string): ParsedStatementRow | null {
     amountMinor: primaryMinor,
     direction: mentionsCredit && !mentionsDebit ? 'credit' : 'debit',
     directionIsConfident: mentionsCredit !== mentionsDebit,
+    balanceMinor,
   }
 }
 
@@ -136,5 +140,6 @@ export async function parseBankPdf(file: File): Promise<StatementParseResult | {
     }
   }
 
+  inferDirectionsFromBalance(rows)
   return { rows, skippedCount }
 }

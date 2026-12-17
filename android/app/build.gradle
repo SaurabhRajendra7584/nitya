@@ -140,6 +140,9 @@ dependencies {
     // WalletActivity uses enableEdgeToEdge/SystemBarStyle (1.8+); appcompat 1.7.0 only brings 1.7.0.
     implementation("androidx.activity:activity:1.10.1")
 
+    // Fingerprint / face unlock for the app lock (AppLockModule).
+    implementation("androidx.biometric:biometric:1.1.0")
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

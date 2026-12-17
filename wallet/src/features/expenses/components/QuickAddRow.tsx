@@ -30,7 +30,7 @@ export function QuickAddRow({ categoriesById }: { categoriesById: Map<number, Ca
         date,
         categoryId: suggestion.categoryId,
         accountId: suggestion.accountId,
-        paymentMode: null,
+        paymentMode: suggestion.paymentMode,
         tags: suggestion.tags,
         notes: suggestion.notes,
         recurringRuleId: null,

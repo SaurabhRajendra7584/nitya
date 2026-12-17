@@ -14,11 +14,21 @@ class WalletModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun open(addExpense: Boolean, promise: Promise) {
+    launch(Intent(reactContext, WalletActivity::class.java)
+        .putExtra(WalletActivity.EXTRA_ADD_EXPENSE, addExpense), promise)
+  }
+
+  /** Opens "add expense" with the note pre-filled, e.g. the title of the task it was for. */
+  @ReactMethod
+  fun addExpenseWithNote(note: String, promise: Promise) {
+    launch(Intent(reactContext, WalletActivity::class.java)
+        .putExtra(WalletActivity.EXTRA_ADD_EXPENSE, true)
+        .putExtra(WalletActivity.EXTRA_NOTE, note), promise)
+  }
+
+  private fun launch(intent: Intent, promise: Promise) {
     try {
       val from = reactContext.currentActivity
-      val intent =
-          Intent(reactContext, WalletActivity::class.java)
-              .putExtra(WalletActivity.EXTRA_ADD_EXPENSE, addExpense)
       if (from != null) {
         from.startActivity(intent)
         from.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)

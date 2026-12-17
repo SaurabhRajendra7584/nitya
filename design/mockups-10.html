@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Do-It – 10 design directions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#C9CDD6;padding:32px 16px 60px;color:#111}
+h1{text-align:center;font-size:22px}.sub{text-align:center;color:#444;font-size:14px;margin:6px 0 26px}
+.grid{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}
+.cap{text-align:center;font-weight:800;font-size:13px;margin-bottom:3px}.cap2{text-align:center;font-size:12px;color:#555;margin-bottom:10px;max-width:340px}
+.ph{width:340px;height:690px;border-radius:36px;border:8px solid #111;overflow:hidden;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.sb{height:26px;display:flex;justify-content:space-between;padding:8px 20px 0;font-size:11px;font-weight:600;flex:none}
+.bd{flex:1;padding:8px 18px 0;overflow:hidden;position:relative}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ab{position:absolute}
+/* ---------- 1 NEO BRUTAL ---------- */
+.d1{background:#FFF6DA;color:#000;font-family:"Courier New",monospace}
+.d1 .t{font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:-1px;margin-top:6px}
+.d1 .box{border:3px solid #000;background:#fff;box-shadow:5px 5px 0 #000;border-radius:6px;padding:12px;margin:12px 0}
+.d1 .box.y{background:#FFD23F}.d1 .box.p{background:#FF8FB1}.d1 .box.g{background:#7DE2A8}
+.d1 h4{font-size:15px;font-weight:900}.d1 small{font-size:11px;font-weight:700}
+.d1 .tb{position:absolute;left:0;right:0;bottom:0;height:62px;background:#000;display:flex}
+.d1 .tb div{flex:1;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;text-transform:uppercase}
+.d1 .tb .on{background:#FFD23F;color:#000}
+/* ---------- 2 GLASS DARK ---------- */
+.d2{background:radial-gradient(circle at 20% 0,#3B2E7E 0,#0B0D1A 55%);color:#fff}
+.d2 .t{font-size:28px;font-weight:800;margin-top:6px}.d2 .m{color:#9FA6D6;font-size:13px}
+.d2 .gl{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);border-radius:22px;padding:14px;margin-top:12px}
+.d2 .hero{background:linear-gradient(135deg,#6366F1,#A855F7);border:0;padding:18px}
+.d2 .tb{position:absolute;left:30px;right:30px;bottom:16px;height:58px;border-radius:30px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:space-around}
+.d2 .tb div{width:46px;height:46px;border-radius:23px;display:grid;place-items:center;color:#A5ABD8}
+.d2 .tb .on{background:linear-gradient(135deg,#6366F1,#A855F7);color:#fff}
+.d2 h4{font-size:15px}.d2 small{color:#B6BBE3;font-size:12px}
+/* ---------- 3 BENTO ---------- */
+.d3{background:#EDEBE6;color:#1B1B1B}
+.d3 .t{font-size:26px;font-weight:800;margin:6px 0 12px}
+.d3 .bn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.d3 .c{border-radius:24px;padding:14px;background:#fff}
+.d3 .c.w2{grid-column:span 2}.d3 .c.o{background:#FF6B35;color:#fff}.d3 .c.k{background:#1B1B1B;color:#fff}.d3 .c.l{background:#CFE8D5}
+.d3 .big{font-size:38px;font-weight:800;letter-spacing:-1.5px}.d3 small{font-size:11.5px;opacity:.7;font-weight:600}
+.d3 h4{font-size:14.5px}
+.d3 .tb{position:absolute;left:18px;right:18px;bottom:16px;height:56px;border-radius:28px;background:#1B1B1B;display:flex;align-items:center;justify-content:space-around;color:#8d8d8d}
+.d3 .tb .on{background:#FF6B35;color:#fff;border-radius:22px;padding:10px 18px;font-weight:700;font-size:13px}
+/* ---------- 4 TIMELINE ---------- */
+.d4{background:#fff;color:#0F172A}
+.d4 .t{font-size:26px;font-weight:800;margin-top:4px}
+.d4 .wk{display:flex;gap:6px;margin:12px 0 16px}.d4 .wk div{flex:1;text-align:center;padding:8px 0;border-radius:14px;font-size:11px;color:#64748B;font-weight:600}
+.d4 .wk b{display:block;font-size:16px;color:#0F172A}.d4 .wk .on{background:#0F172A;color:#CBD5E1}.d4 .wk .on b{color:#fff}
+.d4 .tl{position:relative;padding-left:56px}.d4 .tl:before{content:"";position:absolute;left:46px;top:4px;bottom:0;width:2px;background:#E2E8F0}
+.d4 .ev{position:relative;margin-bottom:14px;border-radius:14px;padding:11px 13px}
+.d4 .ev .h{position:absolute;left:-56px;top:2px;font-size:11px;color:#64748B;font-weight:700;width:40px;text-align:right}
+.d4 .ev:before{content:"";position:absolute;left:-14px;top:10px;width:10px;height:10px;border-radius:5px;background:var(--c);box-shadow:0 0 0 3px #fff}
+.d4 .ev h4{font-size:14.5px}.d4 .ev small{font-size:11.5px;color:#64748B}
+.d4 .tb{position:absolute;left:0;right:0;bottom:0;height:64px;border-top:1px solid #E2E8F0;background:#fff;display:flex}
+.d4 .tb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#94A3B8}.d4 .tb .on{color:#0F172A;box-shadow:inset 0 3px #0F172A}
+/* ---------- 5 CLAY ---------- */
+.d5{background:#E9E4FF;color:#2D2A4A}
+.d5 .t{font-size:27px;font-weight:800;margin:6px 0 12px}
+.d5 .cl{background:#F5F2FF;border-radius:28px;padding:14px 16px;margin-bottom:12px;box-shadow:8px 8px 16px #C9C1EE,-6px -6px 14px #FFF}
+.d5 .cl.p{background:#FFD9E8}.d5 .cl.b{background:#D6EBFF}
+.d5 h4{font-size:15px}.d5 small{font-size:12px;color:#6C6892}
+.d5 .tb{position:absolute;left:20px;right:20px;bottom:16px;height:64px;border-radius:32px;background:#F5F2FF;box-shadow:8px 8px 16px #C9C1EE,-6px -6px 14px #FFF;display:flex;align-items:center;justify-content:space-around;color:#8C87B8}
+.d5 .tb .on{width:48px;height:48px;border-radius:24px;background:#7C6CF0;color:#fff;display:grid;place-items:center;box-shadow:0 8px 14px rgba(124,108,240,.45)}
+/* ---------- 6 TERMINAL ---------- */
+.d6{background:#0A0F0A;color:#7CFC8B;font-family:"Courier New",monospace}
+.d6 .t{font-size:18px;margin:8px 0 10px}.d6 .dim{color:#3E7A47;font-size:12px}
+.d6 .ln{border-bottom:1px dashed #1E4224;padding:9px 0;font-size:13.5px}
+.d6 .ln .tag{color:#0A0F0A;background:#7CFC8B;padding:0 5px;margin-right:6px;font-size:11px;font-weight:700}
+.d6 .ln .tag.r{background:#FF5C5C}.d6 .ln .tag.a{background:#FFC857}
+.d6 .st{display:flex;gap:10px;margin:8px 0}.d6 .st div{flex:1;border:1px solid #1E4224;padding:8px;font-size:12px}
+.d6 .tb{position:absolute;left:0;right:0;bottom:0;height:46px;background:#0F1A10;border-top:1px solid #1E4224;display:flex;font-size:12px}
+.d6 .tb div{flex:1;display:grid;place-items:center;color:#3E7A47}.d6 .tb .on{color:#0A0F0A;background:#7CFC8B}
+/* ---------- 7 EDITORIAL ---------- */
+.d7{background:#FAF7F2;color:#161616;font-family:Georgia,"Times New Roman",serif}
+.d7 .mast{border-bottom:3px double #161616;padding-bottom:8px;margin-top:6px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-family:Inter,sans-serif;letter-spacing:1px}
+.d7 .t{font-size:46px;line-height:.95;font-weight:700;letter-spacing:-1.5px;margin:12px 0 4px}
+.d7 .t i{color:#C8102E}
+.d7 .lead{font-size:14px;color:#555;font-style:italic;margin-bottom:12px}
+.d7 .it{display:flex;gap:12px;padding:12px 0;border-top:1px solid #161616}
+.d7 .it .n{font-size:26px;font-weight:700;color:#C8102E;width:28px}.d7 .it h4{font-size:17px;font-weight:700}.d7 .it small{font-family:Inter,sans-serif;font-size:11px;color:#666;letter-spacing:.4px}
+.d7 .tb{position:absolute;left:0;right:0;bottom:0;height:58px;background:#161616;color:#FAF7F2;display:flex;font-family:Inter,sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.d7 .tb div{flex:1;display:grid;place-items:center;color:#9a9a9a}.d7 .tb .on{color:#fff;border-top:3px solid #C8102E}
+/* ---------- 8 KANBAN ---------- */
+.d8{background:#F1F5F9;color:#0F172A}
+.d8 .t{font-size:24px;font-weight:800;margin:6px 0 10px}
+.d8 .cols{display:flex;gap:12px;width:560px}
+.d8 .col{width:236px;background:#E2E8F0;border-radius:18px;padding:10px;flex:none}
+.d8 .col h5{font-size:12px;letter-spacing:.6px;margin:2px 4px 10px;display:flex;justify-content:space-between;color:#475569}
+.d8 .k{background:#fff;border-radius:14px;padding:11px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:4px solid var(--c)}
+.d8 .k h4{font-size:13.5px}.d8 .k small{font-size:11px;color:#64748B}
+.d8 .tb{position:absolute;left:0;right:0;bottom:0;height:60px;background:#0F172A;display:flex;color:#94A3B8}
+.d8 .tb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;font-weight:700}.d8 .tb .on{color:#38BDF8}
+/* ---------- 9 SUNSET COLOR BLOCKS ---------- */
+.d9{background:#FFF;color:#fff}
+.d9 .hd{background:linear-gradient(160deg,#FF512F,#F09819);margin:-8px -18px 0;padding:20px 20px 52px;border-radius:0 0 36px 36px}
+.d9 .t{font-size:30px;font-weight:900;margin-top:4px}
+.d9 .sl{margin:-38px 0 0;display:flex;gap:10px}
+.d9 .sl div{flex:1;border-radius:20px;padding:12px;color:#fff;font-weight:700;font-size:12px}
+.d9 .sl b{display:block;font-size:24px}
+.d9 .li{color:#1F2937;padding:12px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid #F1F1F1}
+.d9 .li .b{width:10px;height:38px;border-radius:5px;background:var(--c)}.d9 .li h4{font-size:15px}.d9 .li small{font-size:11.5px;color:#6B7280}
+.d9 .tb{position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;display:flex;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.d9 .tb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#B0B5BF}
+.d9 .tb .a{color:#FF512F}.d9 .tb .b2{color:#10B981}.d9 .tb .c2{color:#8B5CF6}
+/* ---------- 10 FOCUS ONE-THING ---------- */
+.d10{background:#0E0E10;color:#F4F4F5}
+.d10 .t{font-size:13px;color:#71717A;letter-spacing:2px;text-transform:uppercase;margin-top:8px}
+.d10 .now{margin-top:28px;font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-1px}
+.d10 .meta{margin-top:10px;color:#A1A1AA;font-size:13px}
+.d10 .go{margin-top:24px;display:flex;gap:10px}.d10 .go div{flex:1;text-align:center;padding:15px;border-radius:999px;font-weight:700;font-size:14px;background:#27272A}.d10 .go .p{background:#F4F4F5;color:#0E0E10}
+.d10 .up{margin-top:34px}.d10 .up h6{font-size:11px;color:#71717A;letter-spacing:1.5px;margin-bottom:6px}
+.d10 .up div{padding:11px 0;border-top:1px solid #27272A;font-size:14px;display:flex;justify-content:space-between;color:#D4D4D8}.d10 .up span{color:#71717A;font-size:12px}
+.d10 .tb{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:34px;font-size:12px;color:#52525B;font-weight:600}
+.d10 .tb .on{color:#F4F4F5;border-bottom:2px solid #F4F4F5;padding-bottom:3px}
+</style></head><body>
+<h1>Do-It &mdash; 10 more design directions</h1>
+<div class="sub">Each is a different layout and personality, not just a recolour. Home screen shown. Pick one (or mix) and I will build it for all three tabs.</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="wl" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></symbol>
+<symbol id="pn" viewBox="0 0 24 24"><path d="M4 20l4-1 10-10a2.1 2.1 0 00-3-3L5 16l-1 4z"/></symbol>
+</defs></svg>
+<div class="grid">
+
+<!-- 1 -->
+<div><div class="cap">A &middot; Neo-Brutalist</div><div class="cap2">Thick outlines, hard shadows, loud yellow/pink/green blocks, mono type.</div>
+<div class="ph d1"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">Today_</div><small>Mon 14 Dec &middot; 3 left</small>
+<div class="box y"><h4>5/8 DONE</h4><small>1 overdue. Don't ghost it.</small></div>
+<div class="box p"><h4>Submit GST invoice</h4><small>!! HIGH &middot; OVERDUE</small></div>
+<div class="box"><h4>Review sprint board</h4><small>MED &middot; 11:30 AM</small></div>
+<div class="box g"><h4>Gym &mdash; legs day</h4><small>LOW &middot; 7:00 PM &middot; DAILY</small></div>
+</div><div class="tb"><div class="on">Do-It</div><div>Wallet</div><div>Scribe</div></div></div></div>
+
+<!-- 2 -->
+<div><div class="cap">B &middot; Aurora Glass (dark)</div><div class="cap2">Gradient backdrop, frosted cards, glowing gradient hero, floating pill dock.</div>
+<div class="ph d2"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="m">Good morning, Saurabh</div><div class="t">Today</div>
+<div class="gl hero"><h4 style="font-size:17px">5 of 8 done</h4><small style="color:#EEE">3 left &middot; 6 day streak</small><div style="height:8px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:12px"><div style="width:62%;height:100%;background:#fff;border-radius:4px"></div></div></div>
+<div class="gl"><h4>Submit GST invoice</h4><small style="color:#FF9C9C">Overdue &middot; High</small></div>
+<div class="gl"><h4>Review sprint board</h4><small>11:30 AM &middot; Work</small></div>
+<div class="gl"><h4>Gym &mdash; legs day</h4><small>7:00 PM &middot; repeats daily</small></div>
+</div><div class="tb"><div class="on"><svg class="i"><use href="#ck"/></svg></div><div><svg class="i"><use href="#wl"/></svg></div><div><svg class="i"><use href="#pn"/></svg></div></div></div></div>
+
+<!-- 3 -->
+<div><div class="cap">C &middot; Bento Grid</div><div class="cap2">Tiles of different sizes: stats, next task, streak. Orange accent, pill nav.</div>
+<div class="ph d3"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">Good morning &#128075;</div>
+<div class="bn">
+<div class="c o w2"><small style="color:#fff">UP NEXT &middot; 11:30</small><h4 style="font-size:19px;margin-top:4px">Review sprint board</h4></div>
+<div class="c k"><small>DONE</small><div class="big">5<span style="font-size:18px;opacity:.6">/8</span></div></div>
+<div class="c l"><small>STREAK</small><div class="big">6d</div></div>
+<div class="c w2"><small>OVERDUE</small><h4 style="margin-top:3px">Submit GST invoice</h4></div>
+<div class="c"><small>TODAY</small><h4 style="margin-top:3px">Gym &middot; 7 PM</h4></div>
+<div class="c"><small>THIS WEEK</small><h4 style="margin-top:3px">12 tasks</h4></div>
+</div></div><div class="tb"><div class="on">Do-It</div><span>Wallet</span><span>Scribe</span></div></div></div>
+
+<!-- 4 -->
+<div><div class="cap">D &middot; Day Timeline</div><div class="cap2">Calendar-style agenda: week strip + vertical hour timeline. Navy/ink, underline tabs.</div>
+<div class="ph d4"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">Monday</div>
+<div class="wk"><div>S<b>13</b></div><div class="on">M<b>14</b></div><div>T<b>15</b></div><div>W<b>16</b></div><div>T<b>17</b></div><div>F<b>18</b></div></div>
+<div class="tl">
+<div class="ev" style="--c:#DC2626;background:#FEF2F2"><span class="h">Late</span><h4>Submit GST invoice</h4><small>Overdue &middot; High</small></div>
+<div class="ev" style="--c:#2563EB;background:#EFF6FF"><span class="h">11:30</span><h4>Review sprint board</h4><small>Work &middot; 30 min</small></div>
+<div class="ev" style="--c:#94A3B8;background:#F8FAFC"><span class="h">14:00</span><h4>Free slot</h4><small>2 h open</small></div>
+<div class="ev" style="--c:#16A34A;background:#F0FDF4"><span class="h">19:00</span><h4>Gym &mdash; legs day</h4><small>Health &middot; daily</small></div>
+</div></div><div class="tb"><div class="on">Do-It</div><div>Wallet</div><div>Scribe</div></div></div></div>
+
+<!-- 5 -->
+<div><div class="cap">E &middot; Soft Clay</div><div class="cap2">Puffy neumorphic cards in lavender, pink and sky. Friendly and tactile.</div>
+<div class="ph d5"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">Hi Saurabh!</div>
+<div class="cl p"><h4>Submit GST invoice</h4><small>Overdue &middot; please do this first</small></div>
+<div class="cl"><h4>Review sprint board</h4><small>11:30 AM &middot; Work</small></div>
+<div class="cl b"><h4>Gym &mdash; legs day</h4><small>7:00 PM &middot; daily</small></div>
+<div class="cl"><h4 style="text-decoration:line-through;opacity:.5">Call the bank</h4><small>Done &#10003;</small></div>
+</div><div class="tb"><div class="on"><svg class="i"><use href="#ck"/></svg></div><svg class="i"><use href="#wl"/></svg><svg class="i"><use href="#pn"/></svg></div></div></div>
+
+<!-- 6 -->
+<div><div class="cap">F &middot; Terminal</div><div class="cap2">Monospace green-on-black, commands and tags. For people who live in a CLI.</div>
+<div class="ph d6"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">$ doit list --today</div><div class="dim">// 3 pending, 1 overdue, streak: 6d</div>
+<div class="st"><div>done<br><b>5/8</b></div><div>focus<br><b>2h10</b></div></div>
+<div class="ln"><span class="tag r">HIGH</span>Submit GST invoice<div class="dim">overdue 1d</div></div>
+<div class="ln"><span class="tag a">MED</span>Review sprint board<div class="dim">11:30 &middot; work</div></div>
+<div class="ln"><span class="tag">LOW</span>Gym &mdash; legs day<div class="dim">19:00 &middot; daily</div></div>
+<div class="ln dim">[x] Call the bank</div>
+<div class="t" style="margin-top:14px">$ _</div>
+</div><div class="tb"><div class="on">doit</div><div>wallet</div><div>scribe</div></div></div></div>
+
+<!-- 7 -->
+<div><div class="cap">G &middot; Editorial Newspaper</div><div class="cap2">Serif headlines, numbered items, red accent, double rule masthead.</div>
+<div class="ph d7"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="mast"><span>VOL. 14</span><span>MONDAY, 14 DECEMBER</span></div>
+<div class="t">The Day<br>Ahead<i>.</i></div><div class="lead">Three things left, one of them late.</div>
+<div class="it"><div class="n">1</div><div><h4>Submit GST invoice</h4><small>OVERDUE &middot; HIGH</small></div></div>
+<div class="it"><div class="n">2</div><div><h4>Review sprint board</h4><small>11:30 AM &middot; WORK</small></div></div>
+<div class="it"><div class="n">3</div><div><h4>Gym &mdash; legs day</h4><small>7:00 PM &middot; DAILY</small></div></div>
+</div><div class="tb"><div class="on">Tasks</div><div>Wallet</div><div>Scribe</div></div></div></div>
+
+<!-- 8 -->
+<div><div class="cap">H &middot; Kanban Board</div><div class="cap2">Swipe horizontally between To do / Doing / Done columns. Slate + sky blue.</div>
+<div class="ph d8"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">Board</div>
+<div class="cols">
+<div class="col"><h5>TO DO <span>3</span></h5>
+<div class="k" style="--c:#DC2626"><h4>Submit GST invoice</h4><small>Overdue</small></div>
+<div class="k" style="--c:#F59E0B"><h4>Review sprint board</h4><small>11:30 AM</small></div>
+<div class="k" style="--c:#22C55E"><h4>Gym &mdash; legs day</h4><small>7:00 PM</small></div></div>
+<div class="col"><h5>DOING <span>1</span></h5>
+<div class="k" style="--c:#38BDF8"><h4>Write Q4 report</h4><small>Timer 00:42</small></div></div>
+</div></div><div class="tb"><div class="on">Do-It</div><div>Wallet</div><div>Scribe</div></div></div></div>
+
+<!-- 9 -->
+<div><div class="cap">I &middot; Sunset Colour Blocks</div><div class="cap2">Big gradient header, overlapping stat cards, each tab has its own colour.</div>
+<div class="ph d9"><div class="sb" style="position:absolute;z-index:2;color:#fff;width:100%"><span>9:41</span><span>5G</span></div><div class="bd" style="padding-top:0">
+<div class="hd" style="padding-top:36px"><div style="font-size:13px;opacity:.9">Good morning</div><div class="t">Today, 14 Dec</div></div>
+<div class="sl"><div style="background:#8B5CF6"><b>5/8</b>Done</div><div style="background:#10B981"><b>6d</b>Streak</div><div style="background:#EF4444"><b>1</b>Late</div></div>
+<div style="margin-top:12px">
+<div class="li" style="--c:#EF4444"><div class="b"></div><div><h4>Submit GST invoice</h4><small>Overdue &middot; High</small></div></div>
+<div class="li" style="--c:#F59E0B"><div class="b"></div><div><h4>Review sprint board</h4><small>11:30 AM</small></div></div>
+<div class="li" style="--c:#10B981"><div class="b"></div><div><h4>Gym &mdash; legs day</h4><small>7:00 PM</small></div></div>
+</div></div><div class="tb"><div class="a">Do-It</div><div class="b2">Wallet</div><div class="c2">Scribe</div></div></div></div>
+
+<!-- 10 -->
+<div><div class="cap">J &middot; Focus Mode (one thing)</div><div class="cap2">Near-black, huge type, shows only your next task. Rest is a quiet list.</div>
+<div class="ph d10"><div class="sb"><span>9:41</span><span>5G</span></div><div class="bd">
+<div class="t">Up next &middot; 11:30</div>
+<div class="now">Review sprint board</div><div class="meta">Work &middot; 30 min &middot; medium priority</div>
+<div class="go"><div>Snooze</div><div class="p">Start focus</div></div>
+<div class="up"><h6>LATER TODAY</h6><div>Submit GST invoice <span>overdue</span></div><div>Gym &mdash; legs day <span>19:00</span></div><div style="color:#52525B">Call the bank <span>done</span></div></div>
+</div><div class="tb"><span class="on">Do-It</span><span>Wallet</span><span>Scribe</span></div></div></div>
+
+</div></body></html>

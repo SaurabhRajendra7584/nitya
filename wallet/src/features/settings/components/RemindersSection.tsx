@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Bell, BellOff } from 'lucide-react'
+import { isWeeklySummaryEnabled, setWeeklySummaryEnabled, syncWeeklySpendSummary } from '../../reports/lib/weeklySummary'
 import { Card } from '../../../components/ui/Card'
 import {
   cancelDailyReminder,
   hasNotificationPermission,
+  isBudgetPushEnabled,
+  notifyNow,
+  setBudgetPushEnabled,
   requestNotificationPermission,
   scheduleDailyReminder,
 } from '../../../lib/notifications'
@@ -38,6 +42,31 @@ export function RemindersSection() {
   const [isEnabled, setIsEnabled] = useState(readEnabled)
   const [time, setTime] = useState(readTime)
   const [permissionDenied, setPermissionDenied] = useState(false)
+  const [budgetPush, setBudgetPush] = useState(isBudgetPushEnabled)
+  const [weekly, setWeekly] = useState(isWeeklySummaryEnabled)
+
+  async function toggleWeekly() {
+    if (!weekly && !((await hasNotificationPermission()) || (await requestNotificationPermission()))) {
+      setPermissionDenied(true)
+      return
+    }
+    setWeeklySummaryEnabled(!weekly)
+    setWeekly(!weekly)
+    await syncWeeklySpendSummary().catch((error) => console.error(error))
+  }
+  const [testState, setTestState] = useState<'idle' | 'sent' | 'blocked'>('idle')
+
+  async function sendTest() {
+    const sent = await notifyNow('MyWallet is set up', 'Reminders and budget alerts will show up like this.', '/account')
+    setTestState(sent ? 'sent' : 'blocked')
+  }
+
+  function toggleBudgetPush() {
+    setBudgetPush((current) => {
+      setBudgetPushEnabled(!current)
+      return !current
+    })
+  }
 
   // Re-applies the schedule whenever the chosen time changes while already
   // on; also fires once more on the isEnabled flip itself, redundantly but
@@ -107,6 +136,60 @@ export function RemindersSection() {
           />
         </button>
       </div>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm">Instant budget alerts</p>
+          <p className="text-xs text-faint">A phone notification the moment you near or pass a budget</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={budgetPush}
+          aria-label="Instant budget alerts"
+          onClick={toggleBudgetPush}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+            budgetPush ? 'bg-accent-to' : 'bg-line'
+          }`}
+        >
+          <span
+            className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-transform ${
+              budgetPush ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm">Weekly spending summary</p>
+          <p className="text-xs text-faint">Sunday 7 PM: what you spent and where</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={weekly}
+          aria-label="Weekly spending summary"
+          onClick={toggleWeekly}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${weekly ? 'bg-accent-to' : 'bg-line'}`}
+        >
+          <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-transform ${weekly ? 'translate-x-6' : 'translate-x-1'}`} />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={sendTest}
+        className="w-full rounded-xl bg-elevated py-2.5 text-sm font-medium text-content active:bg-pressed"
+      >
+        Send a test notification
+      </button>
+      {testState === 'blocked' && (
+        <p className="text-xs text-danger">
+          Couldn't send it — allow notifications for MyWallet in your phone's system settings.
+        </p>
+      )}
+      {testState === 'sent' && <p className="text-xs text-safe">Sent — check your notification shade.</p>}
 
       {isEnabled && (
         <input

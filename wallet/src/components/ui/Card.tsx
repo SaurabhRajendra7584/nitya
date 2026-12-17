@@ -5,7 +5,7 @@ export function Card({ children, className }: PropsWithChildren<{ className?: st
   return (
     <div
       className={clsx(
-        'rounded-2xl border border-line-soft bg-surface p-4 shadow-lg shadow-black/20',
+        'rounded-3xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-card)]',
         className,
       )}
     >

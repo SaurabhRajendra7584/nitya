@@ -5,7 +5,7 @@ export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'expense-tracker:theme'
 const THEME_COLORS: Record<ResolvedTheme, string> = {
-  dark: '#0b0f19',
+  dark: '#000000',
   light: '#f4f6fa',
 }
 

@@ -5,7 +5,8 @@ import { Card } from '../../../components/ui/Card'
 import { useCategories } from '../hooks/useCategories'
 import { CategoryChip } from '../components/CategoryChip'
 import { CategoryFormSheet } from '../components/CategoryFormSheet'
-import { deleteCategory } from '../../../db/repositories/categories'
+import { deleteCategory, restoreCategory } from '../../../db/repositories/categories'
+import { showNotice } from '../../../lib/notice'
 import type { Category } from '../../../types'
 
 export function CategoriesPage() {
@@ -14,9 +15,21 @@ export function CategoriesPage() {
   const [error, setError] = useState<string | null>(null)
 
   async function handleDelete(category: Category) {
-    if (!window.confirm(`Delete "${category.name}"? This can't be undone.`)) return
     try {
-      await deleteCategory(category.id)
+      const removed = await deleteCategory(category.id)
+      if (removed) {
+        showNotice({
+          message: `Deleted ${removed.category.name}`,
+          action: {
+            label: 'Undo',
+            run: () => {
+              restoreCategory(removed).catch(() =>
+                showNotice({ message: 'Could not restore that category.', tone: 'warning' }),
+              )
+            },
+          },
+        })
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete category.')
     }

@@ -7,6 +7,7 @@ import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
 import { AccountPicker } from '../../accounts/components/AccountPicker'
 import { useActiveAccounts, usePreferences } from '../../accounts/hooks/useAccounts'
 import type { DebtWithOutstanding } from '../lib/debtStats'
+import { DateField } from '../../../components/ui/DateField'
 
 export function DebtPaymentSheet({
   debt,
@@ -95,11 +96,9 @@ export function DebtPaymentSheet({
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Date</label>
-            <input
-              type="date"
+            <DateField
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
             />
           </div>
 

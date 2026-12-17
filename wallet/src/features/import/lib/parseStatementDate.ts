@@ -21,7 +21,8 @@ const CANDIDATE_FORMATS = [
 
 /** Parses a bank statement's date cell into this app's yyyy-MM-dd key, or null if nothing matched. */
 export function parseStatementDate(raw: string): string | null {
-  const trimmed = raw.trim()
+  // Some exports append a time ("01/02/2026 10:15:00") — only the day matters.
+  const trimmed = raw.trim().replace(/[ T]\d{1,2}:\d{2}(:\d{2})?(\s*[AP]M)?$/i, '')
   if (!trimmed) return null
 
   for (const pattern of CANDIDATE_FORMATS) {

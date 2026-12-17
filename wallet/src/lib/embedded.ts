@@ -10,6 +10,10 @@ interface DoItBridge {
   openTasks(): void
   /** Blob downloads don't work in a WebView; this opens Android's "save as". */
   saveFile(filename: string, contents: string, mimeType: string): void
+  /** Same for binary files (PDF reports): `base64` is the raw bytes, base64-encoded. Older hosts may lack it. */
+  saveFileBase64?(filename: string, base64: string, mimeType: string): void
+  /** Hands a upi://, tel: or https: URL to Android (a WebView can't open custom schemes itself). */
+  openExternal?(url: string): void
 }
 
 export function getDoItBridge(): DoItBridge | null {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, HandCoins, PiggyBank, Tags, Upload, Wallet } from 'lucide-react'
+import { Target, CalendarDays, ChevronRight, FileText, HandCoins, PiggyBank, Tags, Upload, Users, Wallet } from 'lucide-react'
 import { Card } from '../../../components/ui/Card'
 import { formatMinor } from '../../../lib/currency'
 import { monthKeyOf, todayKey } from '../../../lib/dates'
@@ -8,11 +8,14 @@ import { savePreferences } from '../../../db/repositories/preferences'
 import { APP_VERSION_CODE, APP_VERSION_NAME } from '../../../lib/appVersion'
 import { useAccountBalances, usePreferences } from '../../accounts/hooks/useAccounts'
 import { InstallAppCard } from '../components/InstallAppCard'
+import { UpiSection } from '../components/UpiSection'
 import { ThemeSection } from '../components/ThemeSection'
 import { CurrencySection } from '../components/CurrencySection'
+import { PaymentModesSection } from '../components/PaymentModesSection'
 import { AppLockSection } from '../components/AppLockSection'
 import { RemindersSection } from '../components/RemindersSection'
 import { BackupSection } from '../components/BackupSection'
+import { AutoBackupSection } from '../components/AutoBackupSection'
 
 function ProfileCard() {
   const preferences = usePreferences()
@@ -84,6 +87,28 @@ export function AccountCenterPage() {
 
       <AccountsLink />
 
+      <Link to="/calendar">
+        <Card className="flex min-h-11 items-center gap-3">
+          <CalendarDays size={18} className="shrink-0 text-accent-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Calendar</p>
+            <p className="text-xs text-faint">Spending by day, with bills, debts and reminders</p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-faint" />
+        </Card>
+      </Link>
+
+      <Link to="/goals">
+        <Card className="flex min-h-11 items-center gap-3">
+          <Target size={18} className="shrink-0 text-accent-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Savings goals</p>
+            <p className="text-xs text-faint">Save towards a trip, a phone or an emergency fund</p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-faint" />
+        </Card>
+      </Link>
+
       <Link to="/account/categories">
         <Card className="flex min-h-11 items-center gap-3">
           <Tags size={18} className="shrink-0 text-accent-ink" />
@@ -117,6 +142,28 @@ export function AccountCenterPage() {
         </Card>
       </Link>
 
+      <Link to="/people">
+        <Card className="flex min-h-11 items-center gap-3">
+          <Users size={18} className="shrink-0 text-accent-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">People</p>
+            <p className="text-xs text-faint">Who you gave money to or took from — with reminders</p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-faint" />
+        </Card>
+      </Link>
+
+      <Link to="/report">
+        <Card className="flex min-h-11 items-center gap-3">
+          <FileText size={18} className="shrink-0 text-accent-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Monthly report</p>
+            <p className="text-xs text-faint">Compare with last month and share it as a PDF</p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-faint" />
+        </Card>
+      </Link>
+
       <Link to="/import">
         <Card className="flex min-h-11 items-center gap-3">
           <Upload size={18} className="shrink-0 text-accent-ink" />
@@ -128,15 +175,21 @@ export function AccountCenterPage() {
         </Card>
       </Link>
 
+      <UpiSection />
+
       <ThemeSection />
 
       <CurrencySection />
+
+      <PaymentModesSection />
 
       <AppLockSection />
 
       <RemindersSection />
 
       <BackupSection />
+
+      <AutoBackupSection />
 
       <p className="pb-2 text-center text-xs text-faint">
         MyWallet v{APP_VERSION_NAME} ({APP_VERSION_CODE})

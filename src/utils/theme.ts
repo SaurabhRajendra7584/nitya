@@ -1,33 +1,34 @@
+// Pure black canvas, white / off-white ink. Hierarchy comes from brightness, size and weight.
 export const colors = {
-  background: '#0B0D12',
-  surface: '#161A22',
-  surfaceAlt: '#1E232D',
-  border: '#272C37',
-  text: '#F5F6F8',
-  textMuted: '#9AA1AC',
-  primary: '#5B9BFF',
-  primarySoft: '#5B9BFF22',
-  accent: '#A78BFA',
-  danger: '#FF7070',
-  success: '#4FCB8B',
-  warning: '#F7B84F',
-  onPrimary: '#0B0D12',
+  background: '#000000',
+  surface: '#0D0D0D',
+  surfaceAlt: '#161616',
+  border: '#262626',
+  text: '#F2F2F2',
+  textMuted: '#8C8C8C',
+  primary: '#F2F2F2',
+  primarySoft: '#F2F2F21F',
+  accent: '#BDBDBD',
+  danger: '#FF6B6B', // only for destructive actions and errors
+  success: '#F2F2F2',
+  warning: '#BDBDBD',
+  onPrimary: '#000000',
 };
 
 export const radius = {sm: 10, md: 14, lg: 20, pill: 999};
 
 export const shadow = {
   shadowColor: '#000',
-  shadowOpacity: 0.28,
-  shadowRadius: 8,
-  shadowOffset: {width: 0, height: 3},
-  elevation: 4,
+  shadowOpacity: 0,
+  shadowRadius: 0,
+  shadowOffset: {width: 0, height: 0},
+  elevation: 0,
 };
 
 export const priorityColor = {
-  low: colors.success,
-  medium: colors.warning,
-  high: colors.danger,
+  low: '#5C5C5C',
+  medium: '#A3A3A3',
+  high: '#FFFFFF',
 };
 
 export const priorityLabel = {

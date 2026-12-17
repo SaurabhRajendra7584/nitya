@@ -33,6 +33,7 @@ export function RecurringSuggestionSheet({
         label: candidate.notes.slice(0, 40) || 'Recurring bill',
         templateCategoryId: candidate.categoryId,
         templateAccountId: accountId,
+        templatePaymentMode: candidate.paymentMode,
         templateAmountMinor: candidate.amountMinor,
         templateNotes: candidate.notes,
         templateTags: [],

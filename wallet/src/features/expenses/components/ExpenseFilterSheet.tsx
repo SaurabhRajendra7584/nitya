@@ -4,9 +4,10 @@ import clsx from 'clsx'
 import { CategoryChip } from '../../categories/components/CategoryChip'
 import { toEditableAmount, toMinor, parseAmount } from '../../../lib/currency'
 import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
-import { PAYMENT_MODES } from '../../../lib/paymentModes'
+import { getPaymentModes } from '../../../lib/paymentModes'
 import { type ExpenseFilters, emptyFilters } from '../lib/search'
 import type { Account, Category, PaymentMode } from '../../../types'
+import { DateField } from '../../../components/ui/DateField'
 
 export function ExpenseFilterSheet({
   filters,
@@ -121,7 +122,7 @@ export function ExpenseFilterSheet({
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">Payment mode</label>
             <div className="flex flex-wrap gap-2">
-              {PAYMENT_MODES.map(({ value, label }) => (
+              {getPaymentModes().map(({ value, label }) => (
                 <button
                   key={value}
                   type="button"
@@ -170,24 +171,22 @@ export function ExpenseFilterSheet({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-subtle">From</label>
-              <input
-                type="date"
+              <DateField
+ clearable
                 value={draft.startDate ?? ''}
                 onChange={(event) =>
                   setDraft((current) => ({ ...current, startDate: event.target.value || null }))
                 }
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-subtle">To</label>
-              <input
-                type="date"
+              <DateField
+ clearable
                 value={draft.endDate ?? ''}
                 onChange={(event) =>
                   setDraft((current) => ({ ...current, endDate: event.target.value || null }))
                 }
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content focus:border-accent-to/50 focus:outline-none"
               />
             </div>
           </div>

@@ -5,13 +5,23 @@ import {
   archiveAccount,
   createAccount,
   deleteAccountIfUnused,
+  restoreAccount,
   updateAccount,
 } from '../../../db/repositories/accounts'
+import { showNotice } from '../../../lib/notice'
 import { parseAmount, toEditableAmount, toMinor } from '../../../lib/currency'
 import { CATEGORY_COLOR_SWATCHES } from '../../../lib/categoryPalette'
 import { useSheetDismiss } from '../../../hooks/useSheetDismiss'
 import { ACCOUNT_TYPES } from '../lib/accountTypes'
 import type { Account, AccountType } from '../../../types'
+
+/** Blank means "not set" (null); a bad value is undefined so the caller can reject it. */
+function parseBillingDay(text: string): number | null | undefined {
+  const trimmed = text.trim()
+  if (!trimmed) return null
+  const value = Number(trimmed)
+  return Number.isInteger(value) && value >= 1 && value <= 28 ? value : undefined
+}
 
 export function AccountFormSheet({
   account,
@@ -26,6 +36,8 @@ export function AccountFormSheet({
     account ? toEditableAmount(account.openingBalanceMinor) : '',
   )
   const [color, setColor] = useState(account?.color ?? CATEGORY_COLOR_SWATCHES[8])
+  const [statementDay, setStatementDay] = useState(account?.statementDay ? String(account.statementDay) : '')
+  const [dueDay, setDueDay] = useState(account?.dueDay ? String(account.dueDay) : '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const { backdropProps, dialogProps } = useSheetDismiss(onClose)
@@ -45,6 +57,13 @@ export function AccountFormSheet({
       return
     }
 
+    const statement = parseBillingDay(statementDay)
+    const due = parseBillingDay(dueDay)
+    if (type === 'card' && (statement === undefined || due === undefined)) {
+      setError('Billing days must be a number from 1 to 28, or left blank.')
+      return
+    }
+
     setIsSaving(true)
     try {
       const payload = {
@@ -52,6 +71,8 @@ export function AccountFormSheet({
         type,
         openingBalanceMinor: trimmedBalance ? toMinor(trimmedBalance) : 0,
         color,
+        statementDay: type === 'card' ? (statement ?? null) : null,
+        dueDay: type === 'card' ? (due ?? null) : null,
       }
 
       if (account) {
@@ -83,12 +104,24 @@ export function AccountFormSheet({
 
   async function handleDelete() {
     if (!account) return
-    if (!window.confirm(`Delete "${account.name}"? This only works if nothing uses it.`)) return
 
     setIsSaving(true)
     try {
-      await deleteAccountIfUnused(account.id)
+      const removed = await deleteAccountIfUnused(account.id)
       onClose()
+      if (removed) {
+        showNotice({
+          message: `Deleted ${removed.account.name}`,
+          action: {
+            label: 'Undo',
+            run: () => {
+              restoreAccount(removed).catch(() =>
+                showNotice({ message: 'Could not restore that account.', tone: 'warning' }),
+              )
+            },
+          },
+        })
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete this account.')
     } finally {
@@ -153,6 +186,40 @@ export function AccountFormSheet({
               ))}
             </div>
           </div>
+
+          {type === 'card' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-subtle">
+                  Statement day <span className="text-faint">(1-28)</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={statementDay}
+                  onChange={(event) => setStatementDay(event.target.value)}
+                  placeholder="e.g. 15"
+                  className="tabular w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content placeholder:text-faint focus:border-accent-to/50 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-subtle">
+                  Due day <span className="text-faint">(1-28)</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={dueDay}
+                  onChange={(event) => setDueDay(event.target.value)}
+                  placeholder="e.g. 5"
+                  className="tabular w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-content placeholder:text-faint focus:border-accent-to/50 focus:outline-none"
+                />
+              </div>
+              <p className="col-span-2 -mt-2 text-xs text-faint">
+                Used by Card bills to total each cycle and remind you before the due date.
+              </p>
+            </div>
+          )}
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-subtle">

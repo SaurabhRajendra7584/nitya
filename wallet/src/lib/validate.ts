@@ -40,6 +40,7 @@ export interface RecurringFormValues {
   label: string
   amount: string
   categoryId: number | null
+  paymentMode: PaymentMode | null
   frequency: RecurringFrequency
   interval: string
   startDate: string

@@ -18,7 +18,7 @@ export interface BalanceSummary {
 }
 
 export function computeBalances(inputs: BalanceInputs, monthKey: string): BalanceSummary {
-  const { accounts, expenses, income, transfers, passiveIncome, debts, debtPayments } = inputs
+  const { accounts, expenses, income, transfers, passiveIncome, debts, debtPayments, personEntries } = inputs
 
   const balanceByAccount = new Map<number, number>()
   const spentByAccount = new Map<number, number>()
@@ -69,6 +69,11 @@ export function computeBalances(inputs: BalanceInputs, monthKey: string): Balanc
     const debt = debts.find((candidate) => candidate.id === payment.debtId)
     if (!debt) continue
     add(balanceByAccount, payment.accountId, debt.type === 'lent' ? payment.amountMinor : -payment.amountMinor)
+  }
+
+  // Money handed to a person leaves the account; money received from one comes in.
+  for (const entry of personEntries) {
+    add(balanceByAccount, entry.accountId, entry.direction === 'gave' ? -entry.amountMinor : entry.amountMinor)
   }
 
   const balances = accounts.map((account) => ({

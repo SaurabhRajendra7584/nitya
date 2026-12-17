@@ -1,5 +1,14 @@
 import { db } from '../db'
-import type { Account, Debt, DebtPayment, Expense, MonthlyIncome, PassiveIncomeEntry, Transfer } from '../../types'
+import type {
+  Account,
+  Debt,
+  DebtPayment,
+  Expense,
+  MonthlyIncome,
+  PassiveIncomeEntry,
+  PersonEntry,
+  Transfer,
+} from '../../types'
 
 export function listAccounts(): Promise<Account[]> {
   return db.accounts.orderBy('sortOrder').toArray()
@@ -13,6 +22,7 @@ export interface BalanceInputs {
   passiveIncome: PassiveIncomeEntry[]
   debts: Debt[]
   debtPayments: DebtPayment[]
+  personEntries: PersonEntry[]
 }
 
 /**
@@ -21,7 +31,7 @@ export interface BalanceInputs {
  * it keeps the sums honest instead of drifting from a cached figure.
  */
 export async function listBalanceInputs(): Promise<BalanceInputs> {
-  const [accounts, expenses, income, transfers, passiveIncome, debts, debtPayments] = await Promise.all([
+  const [accounts, expenses, income, transfers, passiveIncome, debts, debtPayments, personEntries] = await Promise.all([
     db.accounts.orderBy('sortOrder').toArray(),
     db.expenses.toArray(),
     db.monthlyIncome.toArray(),
@@ -29,9 +39,10 @@ export async function listBalanceInputs(): Promise<BalanceInputs> {
     db.passiveIncome.toArray(),
     db.debts.toArray(),
     db.debtPayments.toArray(),
+    db.personEntries.toArray(),
   ])
 
-  return { accounts, expenses, income, transfers, passiveIncome, debts, debtPayments }
+  return { accounts, expenses, income, transfers, passiveIncome, debts, debtPayments, personEntries }
 }
 
 export function getAccount(id: number): Promise<Account | undefined> {
@@ -74,13 +85,19 @@ export function archiveAccount(id: number, isArchived: boolean): Promise<number>
   return updateAccount(id, { isArchived })
 }
 
+export interface DeletedAccount {
+  account: Account
+  wasDefault: boolean
+}
+
 /**
  * Only ever allowed for an account nothing references — anything else has to
- * be archived instead, so balances and history stay explicable.
+ * be archived instead, so balances and history stay explicable. Returns what
+ * was removed so the caller can offer an Undo.
  */
-export async function deleteAccountIfUnused(id: number): Promise<void> {
+export async function deleteAccountIfUnused(id: number): Promise<DeletedAccount | null> {
   // Array form: Dexie's variadic overloads stop at five tables.
-  await db.transaction(
+  return db.transaction(
     'rw',
     [
       db.accounts,
@@ -92,6 +109,7 @@ export async function deleteAccountIfUnused(id: number): Promise<void> {
       db.passiveIncome,
       db.debts,
       db.debtPayments,
+      db.personEntries,
     ],
     async () => {
       const [
@@ -103,6 +121,7 @@ export async function deleteAccountIfUnused(id: number): Promise<void> {
         passiveIncomeCount,
         debtCount,
         debtPaymentCount,
+        personEntryCount,
       ] = await Promise.all([
         db.expenses.where('accountId').equals(id).count(),
         db.monthlyIncome.filter((row) => row.accountId === id).count(),
@@ -112,6 +131,7 @@ export async function deleteAccountIfUnused(id: number): Promise<void> {
         db.passiveIncome.filter((row) => row.accountId === id).count(),
         db.debts.filter((row) => row.accountId === id).count(),
         db.debtPayments.filter((row) => row.accountId === id).count(),
+        db.personEntries.filter((row) => row.accountId === id).count(),
       ])
 
       const blockers: string[] = []
@@ -123,6 +143,7 @@ export async function deleteAccountIfUnused(id: number): Promise<void> {
       if (debtCount + debtPaymentCount > 0) {
         blockers.push(`${debtCount + debtPaymentCount} debt record(s)`)
       }
+      if (personEntryCount > 0) blockers.push(`${personEntryCount} money entry(ies) with people`)
 
       if (blockers.length > 0) {
         throw new Error(
@@ -134,17 +155,31 @@ export async function deleteAccountIfUnused(id: number): Promise<void> {
         throw new Error('Keep at least one account — expenses need somewhere to come from.')
       }
 
+      const account = await db.accounts.get(id)
       await db.accounts.delete(id)
 
       // Never leave the default pointing at a row that no longer exists.
       const preferences = await db.preferences.get(1)
-      if (preferences?.defaultAccountId === id) {
+      const wasDefault = preferences?.defaultAccountId === id
+      if (wasDefault) {
         const fallback = await db.accounts.orderBy('sortOrder').first()
         await db.preferences.update(1, {
           defaultAccountId: fallback?.id ?? null,
           updatedAt: Date.now(),
         })
       }
+
+      return account ? { account, wasDefault } : null
     },
   )
+}
+
+/** Puts a deleted account back under its original id, and makes it the default again if it was. */
+export async function restoreAccount(deleted: DeletedAccount): Promise<void> {
+  await db.transaction('rw', db.accounts, db.preferences, async () => {
+    await db.accounts.put(deleted.account)
+    if (deleted.wasDefault) {
+      await db.preferences.update(1, { defaultAccountId: deleted.account.id, updatedAt: Date.now() })
+    }
+  })
 }

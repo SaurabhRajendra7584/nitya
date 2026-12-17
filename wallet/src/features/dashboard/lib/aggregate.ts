@@ -1,6 +1,6 @@
 import { getDaysInMonth, parseISO } from 'date-fns'
 import { dayOfMonthOf, monthKeyOf, todayKey } from '../../../lib/dates'
-import { PAYMENT_MODES } from '../../../lib/paymentModes'
+import { paymentModeLabel } from '../../../lib/paymentModes'
 import type { Category, Expense, PaymentMode } from '../../../types'
 
 export interface CategoryTotal {
@@ -80,8 +80,9 @@ export function sumByPaymentMode(expenses: Expense[]): PaymentModeTotal[] {
     totals.set(mode, (totals.get(mode) ?? 0) + expense.amountMinor)
   }
 
-  const known = PAYMENT_MODES.filter(({ value }) => (totals.get(value) ?? 0) > 0)
-    .map(({ value, label }) => ({ mode: value, label, totalMinor: totals.get(value)! }))
+  const known = [...totals.entries()]
+    .filter((entry): entry is [PaymentMode, number] => entry[0] !== null && entry[1] > 0)
+    .map(([mode, totalMinor]) => ({ mode, label: paymentModeLabel(mode), totalMinor }))
     .sort((a, b) => b.totalMinor - a.totalMinor)
 
   const unsetMinor = totals.get(null) ?? 0

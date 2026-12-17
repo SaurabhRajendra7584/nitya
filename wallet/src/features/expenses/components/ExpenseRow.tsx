@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import type { Category, Expense } from '../../../types'
 import { CategoryChip } from '../../categories/components/CategoryChip'
 import { formatMinor } from '../../../lib/currency'
+import { paymentModeLabel } from '../../../lib/paymentModes'
 
 export function ExpenseRow({
   expense,
@@ -36,6 +37,11 @@ export function ExpenseRow({
         <span className="min-w-0 truncate text-xs font-medium text-faint">Uncategorized</span>
       )}
       <span className="min-w-0 flex-1 truncate text-xs text-faint">{secondaryText}</span>
+      {expense.paymentMode && (
+        <span className="shrink-0 rounded-md border border-line px-1.5 text-[10px] font-medium leading-4 text-subtle">
+          {paymentModeLabel(expense.paymentMode)}
+        </span>
+      )}
       {expense.isRecurringInstance && (
         <Repeat
           size={12}

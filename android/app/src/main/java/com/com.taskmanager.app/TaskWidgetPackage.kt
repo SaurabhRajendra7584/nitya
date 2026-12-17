@@ -7,7 +7,12 @@ import com.facebook.react.uimanager.ViewManager
 
 class TaskWidgetPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-      listOf(TaskWidgetModule(reactContext), WalletModule(reactContext))
+      listOf(
+          TaskWidgetModule(reactContext),
+          WalletModule(reactContext),
+          ScribeFilesModule(reactContext),
+          CalendarSyncModule(reactContext),
+          AppLockModule(reactContext))
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
       emptyList()

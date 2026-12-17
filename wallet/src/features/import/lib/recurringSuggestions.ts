@@ -1,9 +1,10 @@
 import { monthKeyOf } from '../../../lib/dates'
-import type { Expense, RecurringRule } from '../../../types'
+import type { Expense, PaymentMode, RecurringRule } from '../../../types'
 
 export interface RecurringCandidate {
   notes: string
   categoryId: number
+  paymentMode: PaymentMode | null
   amountMinor: number
   monthCount: number
   mostRecentDate: string
@@ -59,6 +60,7 @@ export function findRecurringCandidates(
     candidates.push({
       notes: mostRecent.notes,
       categoryId: mostRecent.categoryId,
+      paymentMode: mostRecent.paymentMode ?? null,
       amountMinor: mostRecent.amountMinor,
       monthCount: distinctMonths.size,
       mostRecentDate: mostRecent.date,

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowLeftRight, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ChevronRight, CreditCard, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from '../../../components/ui/Card'
 import { formatMinor } from '../../../lib/currency'
@@ -170,6 +170,19 @@ export function AccountsPage() {
               Move money
             </button>
           </div>
+
+          {activeAccounts.some((account) => account.type === 'card') && (
+            <Link to="/cards">
+              <Card className="flex min-h-11 items-center gap-3">
+                <CreditCard size={18} className="shrink-0 text-accent-ink" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">Card bills</p>
+                  <p className="text-xs text-faint">Statement totals, due dates and pay-bill</p>
+                </div>
+                <ChevronRight size={18} className="shrink-0 text-faint" />
+              </Card>
+            </Link>
+          )}
 
           {activeAccounts.length < 2 && (
             <p className="px-1 text-xs text-faint">
