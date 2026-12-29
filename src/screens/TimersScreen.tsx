@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   chipTextActive: {
-    color: '#0F1115',
+    color: colors.onPrimary,
   },
   input: {
     backgroundColor: colors.surface,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   startButtonText: {
-    color: '#0F1115',
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: '700',
   },

@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   addButtonText: {
-    color: '#0F1115',
+    color: colors.onPrimary,
     fontSize: 15,
     fontWeight: '700',
   },

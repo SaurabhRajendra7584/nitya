@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:ellipsize="end"
-            android:textColor="#F2F2F2"
+            android:textColor="#1F2933"
             android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
@@ -29,18 +29,18 @@
             android:layout_height="24dp"
             android:gravity="center"
             android:text="+"
-            android:textColor="#000000"
+            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
             android:background="@drawable/widget_add_bg" />
     </LinearLayout>
 
-    <TextView android:id="@+id/c_line0" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#F2F2F2" android:textSize="12sp" android:visibility="gone" />
-    <TextView android:id="@+id/c_line1" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#F2F2F2" android:textSize="12sp" android:visibility="gone" />
-    <TextView android:id="@+id/c_line2" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#F2F2F2" android:textSize="12sp" android:visibility="gone" />
-    <TextView android:id="@+id/c_line3" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#F2F2F2" android:textSize="12sp" android:visibility="gone" />
-    <TextView android:id="@+id/c_line4" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#F2F2F2" android:textSize="12sp" android:visibility="gone" />
-    <TextView android:id="@+id/c_line5" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#F2F2F2" android:textSize="12sp" android:visibility="gone" />
+    <TextView android:id="@+id/c_line0" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#1F2933" android:textSize="12sp" android:visibility="gone" />
+    <TextView android:id="@+id/c_line1" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#1F2933" android:textSize="12sp" android:visibility="gone" />
+    <TextView android:id="@+id/c_line2" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#1F2933" android:textSize="12sp" android:visibility="gone" />
+    <TextView android:id="@+id/c_line3" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#1F2933" android:textSize="12sp" android:visibility="gone" />
+    <TextView android:id="@+id/c_line4" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#1F2933" android:textSize="12sp" android:visibility="gone" />
+    <TextView android:id="@+id/c_line5" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="1dp" android:paddingBottom="1dp" android:maxLines="1" android:ellipsize="end" android:textColor="#1F2933" android:textSize="12sp" android:visibility="gone" />
 
     <TextView
         android:id="@+id/c_empty"
@@ -49,6 +49,6 @@
         android:paddingTop="10dp"
         android:gravity="center"
         android:text="All clear for today"
-        android:textColor="#8C8C8C"
+        android:textColor="#7B8794"
         android:textSize="12sp" />
 </LinearLayout>

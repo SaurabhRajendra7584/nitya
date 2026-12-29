@@ -1,10 +1,11 @@
 import React, {useCallback, useMemo, useState} from 'react';
-import {Pressable, SectionList, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import AppTabBar from '../components/AppTabBar';
 import ScribeLock from '../components/ScribeLock';
-import type {JournalEntry, RootStackParamList} from '../types';
+import type {JournalEntry, JournalMood, RootStackParamList} from '../types';
+import {TEMPLATES} from '../scribe/templates';
 import {getJournalDays, getJournalEntries} from '../db/database';
 import {
   computeJournalStreak,
@@ -12,10 +13,11 @@ import {
   localDayKey,
   monthLabel,
   moodEmoji,
+  MOODS,
   parseDayKey,
   wordCount,
 } from '../utils/journal';
-import {colors, radius, shadow} from '../utils/theme';
+import {colors, pastel, radius, shadow} from '../utils/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Journal'>;
 
@@ -64,6 +66,7 @@ export default function JournalScreen({navigation}: Props) {
   const [totalCount, setTotalCount] = useState(0);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [moodFilter, setMoodFilter] = useState<JournalMood | null>(null);
 
   const load = useCallback(async () => {
     const [rows, days] = await Promise.all([getJournalEntries(query), getJournalDays()]);
@@ -82,6 +85,9 @@ export default function JournalScreen({navigation}: Props) {
   const sections = useMemo<Section[]>(() => {
     const byMonth = new Map<string, JournalEntry[]>();
     for (const entry of entries) {
+      if (moodFilter && entry.mood !== moodFilter) {
+        continue;
+      }
       const label = monthLabel(entry.entryDate);
       const list = byMonth.get(label);
       if (list) {
@@ -91,10 +97,18 @@ export default function JournalScreen({navigation}: Props) {
       }
     }
     return Array.from(byMonth, ([title, data]) => ({title, data}));
-  }, [entries]);
+  }, [entries, moodFilter]);
 
   const today = localDayKey();
   const wroteToday = entries.some(e => e.entryDate === today);
+  // Same day and month in earlier years: "on this day" memories.
+  const onThisDay = useMemo(
+    () =>
+      query
+        ? []
+        : entries.filter(e => e.entryDate.slice(5) === today.slice(5) && e.entryDate < today).slice(0, 3),
+    [entries, query, today],
+  );
 
   const header = (
     <View>
@@ -114,6 +128,34 @@ export default function JournalScreen({navigation}: Props) {
           <Text style={styles.promptCta}>Write about it →</Text>
         </Pressable>
       )}
+      {onThisDay.map(e => (
+        <Pressable
+          key={e.id}
+          style={styles.memory}
+          onPress={() => navigation.navigate('JournalEntry', {entryId: e.id})}>
+          <Text style={styles.promptLabel}>
+            ON THIS DAY · {parseDayKey(today).getFullYear() - parseDayKey(e.entryDate).getFullYear()} YEAR
+            {parseDayKey(today).getFullYear() - parseDayKey(e.entryDate).getFullYear() > 1 ? 'S' : ''} AGO
+          </Text>
+          <Text style={styles.memoryTitle} numberOfLines={1}>
+            {e.title.trim() || e.body.trim().slice(0, 60) || 'Untitled entry'}
+          </Text>
+          <Text style={styles.rowPreview} numberOfLines={2}>
+            {e.body.trim().replace(/\s+/g, ' ')}
+          </Text>
+        </Pressable>
+      ))}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.templates}>
+        <Text style={styles.templatesLabel}>START FROM</Text>
+        {Object.entries(TEMPLATES).map(([key, t]) => (
+          <Pressable
+            key={key}
+            style={styles.filterChip}
+            onPress={() => navigation.navigate('JournalEntry', {template: key})}>
+            <Text style={styles.filterText}>{t.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
       <TextInput
         style={styles.search}
         placeholder="Search entries, words or #tags"
@@ -122,6 +164,23 @@ export default function JournalScreen({navigation}: Props) {
         onChangeText={setQuery}
         returnKeyType="search"
       />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        <Pressable
+          style={[styles.filterChip, moodFilter === null && styles.filterOn]}
+          onPress={() => setMoodFilter(null)}>
+          <Text style={[styles.filterText, moodFilter === null && styles.filterTextOn]}>All moods</Text>
+        </Pressable>
+        {MOODS.map(m => (
+          <Pressable
+            key={m.key}
+            style={[styles.filterChip, moodFilter === m.key && styles.filterOn]}
+            onPress={() => setMoodFilter(moodFilter === m.key ? null : m.key)}>
+            <Text style={[styles.filterText, moodFilter === m.key && styles.filterTextOn]}>
+              {m.emoji} {m.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
     </View>
   );
 
@@ -172,6 +231,29 @@ export default function JournalScreen({navigation}: Props) {
 }
 
 const styles = StyleSheet.create({
+  memory: {
+    marginHorizontal: 16,
+    marginBottom: 10,
+    padding: 14,
+    borderRadius: radius.lg,
+    borderWidth: 0,
+    backgroundColor: pastel.lavender,
+  },
+  memoryTitle: {color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 4},
+  templates: {paddingHorizontal: 16, gap: 8, alignItems: 'center', marginBottom: 10},
+  templatesLabel: {color: colors.faint, fontSize: 10, fontWeight: '800', letterSpacing: 1.5, marginRight: 2},
+  filters: {paddingHorizontal: 16, gap: 8, paddingBottom: 4},
+  filterChip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    backgroundColor: colors.surface,
+  },
+  filterOn: {backgroundColor: colors.primary, borderColor: colors.primary},
+  filterText: {color: colors.text, fontSize: 12, fontWeight: '600'},
+  filterTextOn: {color: colors.onPrimary},
   container: {flex: 1, backgroundColor: colors.background},
   flex: {flex: 1},
   hero: {paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14},

@@ -77,8 +77,8 @@ class WalletActivity : AppCompatActivity() {
     // Same on every Android version: draw under transparent bars (light icons
     // on the dark wallet background) and pad the page via insets below.
     enableEdgeToEdge(
-        statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-        navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
     super.onCreate(savedInstanceState)
 
     val root =
@@ -356,11 +356,11 @@ class WalletActivity : AppCompatActivity() {
     private const val HOST = "appassets.androidplatform.net"
     private const val ORIGIN = "https://$HOST"
     private const val ASSET_DIR = "wallet"
-    private val BACKGROUND = Color.parseColor("#000000")
-    private val TAB_BACKGROUND = Color.parseColor("#0D0D0D")
-    private val TAB_BORDER = Color.parseColor("#262626")
-    private val TAB_ACTIVE = Color.parseColor("#F2F2F2")
-    private val TAB_MUTED = Color.parseColor("#8C8C8C")
+    private val BACKGROUND = Color.parseColor("#F6F4EF")
+    private val TAB_BACKGROUND = Color.parseColor("#FFFFFF")
+    private val TAB_BORDER = Color.parseColor("#E8E4DA")
+    private val TAB_ACTIVE = Color.parseColor("#1F2933")
+    private val TAB_MUTED = Color.parseColor("#7B8794")
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private fun mimeType(path: String): String =

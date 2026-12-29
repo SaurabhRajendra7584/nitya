@@ -5,7 +5,7 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {RootStackParamList} from '../types';
 import {openWallet, walletAvailable} from '../services/wallet';
-import {colors} from '../utils/theme';
+import {colors, shadow} from '../utils/theme';
 
 type TabKey = 'doit' | 'wallet' | 'scribe';
 
@@ -70,7 +70,7 @@ export default function AppTabBar({active}: {active: 'doit' | 'scribe'}) {
               accessibilityLabel={tab.label}
               style={[styles.tab, selected && styles.tabOn]}
               onPress={() => onPress(tab.key)}>
-              <Icon kind={tab.key} color={selected ? colors.onPrimary : colors.textMuted} />
+              <Icon kind={tab.key} color={selected ? colors.text : colors.dockText} />
               {selected && <Text style={styles.label}>{tab.label}</Text>}
             </Pressable>
           );
@@ -88,9 +88,8 @@ const styles = StyleSheet.create({
     gap: 6,
     padding: 6,
     borderRadius: 32,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
+    backgroundColor: colors.dock,
+    ...shadow,
   },
   tab: {
     minWidth: 52,
@@ -102,8 +101,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  tabOn: {backgroundColor: colors.primary, paddingHorizontal: 18},
-  label: {color: colors.onPrimary, fontSize: 14, fontWeight: '800'},
+  tabOn: {backgroundColor: colors.background, paddingHorizontal: 18},
+  label: {color: colors.text, fontSize: 14, fontWeight: '800'},
   circle: {width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center'},
   checkShort: {position: 'absolute', width: 2, height: 6, left: 6, top: 9, transform: [{rotate: '-45deg'}]},
   checkLong: {position: 'absolute', width: 2, height: 10, left: 11, top: 4, transform: [{rotate: '40deg'}]},

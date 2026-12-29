@@ -15,6 +15,7 @@ import {
 import {colors, radius} from '../utils/theme';
 import ActionSheet, {type SheetAction} from '../components/ActionSheet';
 import ScribeLock from '../components/ScribeLock';
+import {TEMPLATES} from '../scribe/templates';
 import RichEditor, {type ExportKind, type RichEditorHandle} from '../components/RichEditor';
 import {
   extensionOf,
@@ -52,12 +53,21 @@ function plainToHtml(body: string): string {
 export default function JournalEntryScreen({navigation, route}: Props) {
   const initialId = route.params?.entryId;
   const [meta, setMeta] = useState<Meta>({
-    title: route.params?.title ?? '',
+    title: route.params?.title ?? TEMPLATES[route.params?.template ?? '']?.title ?? '',
     mood: null,
     tags: '',
     entryDate: route.params?.date ?? localDayKey(),
   });
-  const [initialHtml, setInitialHtml] = useState<string | null>(initialId === undefined ? '' : null);
+  const [initialHtml, setInitialHtml] = useState<string | null>(
+    initialId === undefined
+      ? route.params?.sharedText
+        ? route.params.sharedText
+            .split('\n')
+            .map(l => `<div>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;') || '<br>'}</div>`)
+            .join('')
+        : TEMPLATES[route.params?.template ?? '']?.html ?? ''
+      : null,
+  );
   const [words, setWords] = useState(0);
   const [details, setDetails] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -410,7 +420,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#00000066',
+    backgroundColor: colors.scrim,
   },
   busyText: {
     color: colors.text,

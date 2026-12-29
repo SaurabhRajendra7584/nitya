@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   brand: {color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 4},
   heading: {color: colors.text, fontSize: 22, fontWeight: '800', marginTop: 18, textAlign: 'center'},
   dots: {flexDirection: 'row', gap: 14, marginTop: 28},
-  dot: {width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: '#5A5A5A'},
+  dot: {width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: colors.hairline},
   dotOn: {backgroundColor: colors.primary, borderColor: colors.primary},
   message: {color: colors.textMuted, fontSize: 13, marginTop: 16, minHeight: 18},
   pad: {
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: colors.hairline,
   },
   actionSolid: {backgroundColor: colors.primary, borderColor: colors.primary},
   actionOff: {opacity: 0.35},

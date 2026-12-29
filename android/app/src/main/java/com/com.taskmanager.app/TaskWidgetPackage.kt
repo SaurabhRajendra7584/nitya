@@ -12,7 +12,9 @@ class TaskWidgetPackage : ReactPackage {
           WalletModule(reactContext),
           ScribeFilesModule(reactContext),
           CalendarSyncModule(reactContext),
-          AppLockModule(reactContext))
+          AppLockModule(reactContext),
+          SpeechModule(reactContext),
+          CryptoModule(reactContext))
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
       emptyList()

@@ -1,34 +1,53 @@
-// Pure black canvas, white / off-white ink. Hierarchy comes from brightness, size and weight.
+// "Pastel Paper": warm cream canvas, slate ink, pastel cards (sage / sand / sky / rose / lavender).
 export const colors = {
-  background: '#000000',
-  surface: '#0D0D0D',
-  surfaceAlt: '#161616',
-  border: '#262626',
-  text: '#F2F2F2',
-  textMuted: '#8C8C8C',
-  primary: '#F2F2F2',
-  primarySoft: '#F2F2F21F',
-  accent: '#BDBDBD',
-  danger: '#FF6B6B', // only for destructive actions and errors
-  success: '#F2F2F2',
-  warning: '#BDBDBD',
-  onPrimary: '#000000',
+  background: '#F6F4EF',
+  surface: '#FFFFFF',
+  surfaceAlt: '#EFEBE2',
+  border: '#E8E4DA',
+  hairline: '#D9D4C7',
+  text: '#1F2933',
+  textMuted: '#7B8794',
+  faint: '#9AA5B1', // section labels, placeholders
+  primary: '#1F2933',
+  primarySoft: '#1F29331A',
+  accent: '#F2A65A', // amber: the "+" button and small highlights
+  danger: '#D64545',
+  success: '#2F7D4F',
+  warning: '#C9822B',
+  onPrimary: '#FFFFFF',
+  // the floating dock
+  dock: '#1F2933',
+  dockText: '#9AA5B1',
+  // hero card
+  hero: '#CFE8D5',
+  heroInk: '#173B26',
+  scrim: '#1F293366',
 };
+
+/** Soft card colours. Rows cycle through them; each has a matching ink for text on top. */
+export const pastel = {
+  sage: '#CFE8D5',
+  sand: '#FBE7C6',
+  sky: '#DCE7FB',
+  rose: '#F8D9DF',
+  lavender: '#E6DDF7',
+};
+export const pastelCycle = [pastel.sand, pastel.sky, pastel.rose, pastel.lavender, pastel.sage];
 
 export const radius = {sm: 10, md: 14, lg: 20, pill: 999};
 
 export const shadow = {
-  shadowColor: '#000',
-  shadowOpacity: 0,
-  shadowRadius: 0,
-  shadowOffset: {width: 0, height: 0},
-  elevation: 0,
+  shadowColor: '#1F2933',
+  shadowOpacity: 0.08,
+  shadowRadius: 12,
+  shadowOffset: {width: 0, height: 4},
+  elevation: 2,
 };
 
 export const priorityColor = {
-  low: '#5C5C5C',
-  medium: '#A3A3A3',
-  high: '#FFFFFF',
+  low: '#8FA3B5',
+  medium: '#F2A65A',
+  high: '#E5484D',
 };
 
 export const priorityLabel = {

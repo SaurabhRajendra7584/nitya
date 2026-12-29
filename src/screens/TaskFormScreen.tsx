@@ -34,6 +34,7 @@ import {removeTaskFromCalendar} from '../services/calendar';
 import {syncWidget} from '../services/widget';
 import {RECURRENCE_LABEL} from '../utils/recurrence';
 import {parseQuickAdd} from '../utils/quickAdd';
+import {ESTIMATES, formatMinutes} from '../utils/planning';
 import {colors, priorityLabel, radius, statusLabel} from '../utils/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TaskForm'>;
@@ -125,6 +126,8 @@ export default function TaskFormScreen({route, navigation}: Props) {
   const [recurrence, setRecurrence] = useState<Recurrence>('none');
   const [alertStyle, setAlertStyle] = useState<AlertStyle>('notification');
   const [pinned, setPinned] = useState(false);
+  const [estimate, setEstimate] = useState<number | null>(null);
+  const [waitingOn, setWaitingOn] = useState('');
   const [subtasks, setSubtasks] = useState<DraftSubtask[]>([]);
   const [newSubtask, setNewSubtask] = useState('');
   const [loading, setLoading] = useState(isEditing);
@@ -154,6 +157,8 @@ export default function TaskFormScreen({route, navigation}: Props) {
           setRecurrence(task.recurrence);
           setAlertStyle(task.alertStyle);
           setPinned(task.pinned === 1);
+          setEstimate(task.estimateMinutes ?? null);
+          setWaitingOn(task.waitingOn ?? '');
           await loadSubtasks(task.id);
         }
       } else if (route.params?.prefillTitle) {
@@ -212,6 +217,8 @@ export default function TaskFormScreen({route, navigation}: Props) {
       recurrence: dueDate ? recurrence : ('none' as Recurrence),
       alertStyle: dueDate ? alertStyle : ('notification' as AlertStyle),
       pinned: pinned ? 1 : 0,
+      estimateMinutes: estimate,
+      waitingOn: waitingOn.trim() ? waitingOn.trim() : null,
     };
     let id = taskId;
     if (isEditing && taskId) {
@@ -403,6 +410,29 @@ export default function TaskFormScreen({route, navigation}: Props) {
         </Pressable>
       </View>
 
+      <Text style={styles.label}>How long will it take?</Text>
+      <View style={styles.chips}>
+        <Chip label="Not sure" active={estimate === null} onPress={() => setEstimate(null)} />
+        {ESTIMATES.map(m => (
+          <Chip key={m} label={formatMinutes(m)} active={estimate === m} onPress={() => setEstimate(m)} />
+        ))}
+      </View>
+
+      <Text style={styles.label}>Waiting on someone?</Text>
+      <TextInput
+        style={styles.waitingInput}
+        placeholder="e.g. Rahul's reply (leave empty if not)"
+        placeholderTextColor={colors.textMuted}
+        value={waitingOn}
+        onChangeText={setWaitingOn}
+        maxLength={60}
+      />
+      {waitingOn.trim() !== '' && (
+        <Text style={styles.waitingHint}>
+          It stays out of the "Up next" spotlight. Set the due date as your follow-up day.
+        </Text>
+      )}
+
       <Text style={styles.label}>Priority</Text>
       <View style={styles.chips}>
         {PRIORITIES.map(p => (
@@ -439,6 +469,17 @@ export default function TaskFormScreen({route, navigation}: Props) {
 }
 
 const styles = StyleSheet.create({
+  waitingInput: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    color: colors.text,
+    fontSize: 15,
+  },
+  waitingHint: {color: colors.textMuted, fontSize: 12, marginTop: 6},
   flex: {flex: 1},
   container: {flex: 1, backgroundColor: colors.background},
   content: {padding: 20, paddingBottom: 60},

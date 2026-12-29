@@ -1,5 +1,5 @@
-import React, {useCallback, useMemo, useState} from 'react';
-import {
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {Alert, 
   Keyboard,
   Pressable,
   SectionList,
@@ -11,12 +11,13 @@ import {
 import {useFocusEffect} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import type {Category, RootStackParamList, SubtaskCount, Task} from '../types';
+import type {Category, JournalEntry, RootStackParamList, SubtaskCount, Task} from '../types';
 import {
   createCategory,
   createTask,
   deleteTask,
   getCategories,
+  getJournalEntries,
   getSetting,
   getSubtaskCounts,
   getTasks,
@@ -35,6 +36,7 @@ import {syncWidget} from '../services/widget';
 import {markTaskDone, moveTaskToDay} from '../services/taskActions';
 import {openWalletExpense, walletAvailable} from '../services/wallet';
 import {parseQuickAdd} from '../utils/quickAdd';
+import {listenOnce, speechAvailable} from '../services/speech';
 import {buildSections} from '../utils/sections';
 import TaskCard, {formatDueDate} from '../components/TaskCard';
 import ActionSheet, {type SheetAction} from '../components/ActionSheet';
@@ -42,10 +44,12 @@ import AppTabBar from '../components/AppTabBar';
 import DateOrb from '../components/DateOrb';
 import {countsByDay, dayDiff, sameDay, startOfDay, tasksForDay} from '../utils/dayView';
 import {localDayKey} from '../utils/journal';
-import {colors, greeting, priorityLabel, radius} from '../utils/theme';
+import {formatMinutes, minutesByDay} from '../utils/planning';
+import {colors, pastel, shadow, greeting, priorityLabel, radius} from '../utils/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
+const rowTints = [colors.surface, pastel.sand, pastel.sky, pastel.rose, pastel.lavender];
 const CATEGORY_COLORS = ['#5B9BFF', '#FF7070', '#4FCB8B', '#F7B84F', '#A78BFA', '#38BDF8'];
 
 export default function HomeScreen({navigation}: Props) {
@@ -91,11 +95,30 @@ export default function HomeScreen({navigation}: Props) {
     [tasks],
   );
   const searchSections = useMemo(() => buildSections(tasks, 'all', query), [tasks, query]);
+  const dayMinutes = useMemo(() => minutesByDay(tasks, localDayKey), [tasks]);
+  const [scribeHits, setScribeHits] = useState<JournalEntry[]>([]);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+    const q = query.trim();
+    if (!searching || !q) {
+      setScribeHits([]);
+      return;
+    }
+    let alive = true;
+    // Search reaches into Scribe too, so one box finds a task or a diary line.
+    getJournalEntries(q)
+      .then(rows => alive && setScribeHits(rows.slice(0, 20)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [query, searching]);
   const isToday = sameDay(day, today);
   const offset = dayDiff(day, today);
   // The hero is the first open task that is not already late; late ones follow in the list.
   const hero = useMemo(() => {
-    const open = dayTasks.filter(t => t.status !== 'done');
+    // Tasks waiting on someone else never take the spotlight.
+    const open = dayTasks.filter(t => t.status !== 'done' && !t.waitingOn);
     return (
       open.find(t => !t.dueDate || new Date(t.dueDate).getTime() >= startOfDay(day).getTime()) ??
       open[0] ??
@@ -106,6 +129,21 @@ export default function HomeScreen({navigation}: Props) {
   const doneOnDay = dayTasks.filter(t => t.status === 'done').length;
 
   const parsedPreview = useMemo(() => (quick.trim() ? parseQuickAdd(quick) : null), [quick]);
+
+  const [listening, setListening] = useState(false);
+  const handleVoice = async () => {
+    setListening(true);
+    try {
+      const heard = await listenOnce();
+      if (heard) {
+        setQuick(heard);
+      }
+    } catch (e: any) {
+      Alert.alert('Voice input', e?.message ?? 'Could not listen');
+    } finally {
+      setListening(false);
+    }
+  };
 
   const handleQuickAdd = async () => {
     if (!quick.trim()) {
@@ -271,13 +309,22 @@ export default function HomeScreen({navigation}: Props) {
         </View>
       </View>
 
+      <View style={styles.heroCard}>
       <Text style={styles.kicker}>{kicker}</Text>
       <Text style={styles.heroTitle} numberOfLines={4}>
         {emptyTitle}
       </Text>
       {hero && (
         <Text style={styles.heroMeta}>
-          {[categoryName, `${priorityLabel[hero.priority]} priority`, hero.recurrence !== 'none' ? `repeats ${hero.recurrence}` : null]
+          {[
+            categoryName,
+            `${priorityLabel[hero.priority]} priority`,
+            hero.estimateMinutes ? formatMinutes(hero.estimateMinutes) : null,
+            subtaskCounts.get(hero.id)?.total
+              ? `${subtaskCounts.get(hero.id)!.done}/${subtaskCounts.get(hero.id)!.total} steps`
+              : null,
+            hero.recurrence !== 'none' ? `repeats ${hero.recurrence}` : null,
+          ]
             .filter(Boolean)
             .join(' · ')}
         </Text>
@@ -302,6 +349,7 @@ export default function HomeScreen({navigation}: Props) {
           </Pressable>
         </View>
       )}
+      </View>
 
       <View style={styles.quickWrap}>
         <TextInput
@@ -313,6 +361,11 @@ export default function HomeScreen({navigation}: Props) {
           onSubmitEditing={handleQuickAdd}
           returnKeyType="done"
         />
+        {speechAvailable && quick.trim().length === 0 && (
+          <Pressable style={[styles.quickBtn, styles.micBtn]} onPress={handleVoice} disabled={listening}>
+            <Text style={[styles.quickBtnText, styles.micText]}>{listening ? 'Listening…' : 'Mic'}</Text>
+          </Pressable>
+        )}
         {quick.trim().length > 0 && (
           <Pressable style={styles.quickBtn} onPress={handleQuickAdd}>
             <Text style={styles.quickBtnText}>Add</Text>
@@ -347,11 +400,11 @@ export default function HomeScreen({navigation}: Props) {
           <Pressable style={styles.topBtn} onPress={() => setSearching(s => !s)} hitSlop={6}>
             <Text style={styles.topBtnText}>{searching ? 'Close' : 'Search'}</Text>
           </Pressable>
-          <Pressable style={styles.topBtn} onPress={() => navigation.navigate('Stats')} hitSlop={6}>
-            <Text style={styles.topBtnText}>Stats</Text>
+          <Pressable style={styles.topBtn} onPress={() => navigation.navigate('Plan')} hitSlop={6}>
+            <Text style={styles.topBtnText}>Plan</Text>
           </Pressable>
-          <Pressable style={styles.topBtn} onPress={() => navigation.navigate('Profile')} hitSlop={6}>
-            <Text style={styles.topBtnText}>Settings</Text>
+          <Pressable style={styles.topBtn} onPress={() => setMoreOpen(true)} hitSlop={6}>
+            <Text style={styles.topBtnText}>More</Text>
           </Pressable>
         </View>
 
@@ -363,7 +416,7 @@ export default function HomeScreen({navigation}: Props) {
               {searching && (
                 <TextInput
                   style={[styles.search, {marginTop: insets.top + 56}]}
-                  placeholder="Search all tasks"
+                  placeholder="Search tasks and Scribe"
                   placeholderTextColor={colors.textMuted}
                   value={query}
                   onChangeText={setQuery}
@@ -385,8 +438,9 @@ export default function HomeScreen({navigation}: Props) {
               </View>
             )
           }
-          renderItem={({item}) => (
+          renderItem={({item, index}) => (
             <TaskCard
+              tint={item.status === 'done' ? undefined : rowTints[index % rowTints.length]}
               task={item}
               category={item.categoryId ? categoryMap.get(item.categoryId) : undefined}
               subtasks={subtaskCounts.get(item.id)}
@@ -395,8 +449,31 @@ export default function HomeScreen({navigation}: Props) {
               onToggleDone={() => handleToggleDone(item)}
             />
           )}
+          ListFooterComponent={
+            searchingNow && scribeHits.length > 0 ? (
+              <View>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>SCRIBE</Text>
+                  <Text style={styles.sectionCount}>{scribeHits.length}</Text>
+                </View>
+                {scribeHits.map(e => (
+                  <Pressable
+                    key={e.id}
+                    style={styles.noteHit}
+                    onPress={() => navigation.navigate('JournalEntry', {entryId: e.id})}>
+                    <Text style={styles.noteHitTitle} numberOfLines={1}>
+                      {e.title || e.body.split('\n')[0] || 'Untitled'}
+                    </Text>
+                    <Text style={styles.noteHitMeta} numberOfLines={1}>
+                      {e.entryDate} · {e.body.replace(/\s+/g, ' ').slice(0, 80)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : undefined
+          }
           ListEmptyComponent={
-            searchingNow && !loading ? (
+            searchingNow && !loading && scribeHits.length === 0 ? (
               <View style={styles.emptyState}>
                 <Text style={styles.emptyStateText}>No matches</Text>
                 <Text style={styles.emptyStateSubtext}>Try a different search.</Text>
@@ -422,6 +499,7 @@ export default function HomeScreen({navigation}: Props) {
             selected={day}
             today={today}
             counts={dayCounts}
+            minutes={dayMinutes}
             onSelect={setDay}
             moving={movingTask?.title ?? null}
             onCancelMove={() => setMovingTask(null)}
@@ -439,6 +517,21 @@ export default function HomeScreen({navigation}: Props) {
       </View>
 
       <AppTabBar active="doit" />
+
+      <ActionSheet
+        visible={moreOpen}
+        title="Nitya"
+        actions={[
+          {label: 'Plan my day', onPress: () => navigation.navigate('Plan')},
+          {label: 'Habits', onPress: () => navigation.navigate('Habits')},
+          {label: 'Focus timers', onPress: () => navigation.navigate('Timers')},
+          {label: 'Insights', onPress: () => navigation.navigate('Stats')},
+          {label: 'Year in review', onPress: () => navigation.navigate('Review')},
+          {label: 'Backup & restore', onPress: () => navigation.navigate('Backup')},
+          {label: 'Settings', onPress: () => navigation.navigate('Profile')},
+        ]}
+        onClose={() => setMoreOpen(false)}
+      />
 
       <ActionSheet
         visible={menuTask !== null}
@@ -466,46 +559,64 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#2E2E2E',
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   topBtnText: {color: colors.text, fontSize: 12, fontWeight: '700'},
+  noteHit: {
+    marginHorizontal: 16,
+    marginVertical: 5,
+    padding: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  noteHitTitle: {color: colors.text, fontSize: 15, fontWeight: '700'},
+  noteHitMeta: {color: colors.textMuted, fontSize: 12, marginTop: 3},
   hero: {paddingHorizontal: 22, paddingBottom: 6, paddingRight: 80},
   heroTop: {flexDirection: 'row', alignItems: 'center', marginTop: 44},
   greeting: {color: colors.textMuted, fontSize: 15, fontWeight: '500'},
   dateLine: {color: colors.text, fontSize: 12, fontWeight: '800', letterSpacing: 2, marginTop: 4},
+  heroCard: {
+    backgroundColor: colors.hero,
+    borderRadius: 28,
+    padding: 20,
+    marginTop: 22,
+    marginRight: -58,
+    overflow: 'hidden',
+  },
   kicker: {
-    color: colors.textMuted,
-    fontSize: 12,
+    color: colors.heroInk,
+    opacity: 0.75,
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 2,
-    marginTop: 40,
+    letterSpacing: 1.6,
   },
   heroTitle: {
-    color: '#FFFFFF',
-    fontSize: 38,
-    lineHeight: 41,
+    color: colors.heroInk,
+    fontSize: 28,
+    lineHeight: 32,
     fontWeight: '800',
-    letterSpacing: -1.2,
-    marginTop: 10,
+    letterSpacing: -0.6,
+    marginTop: 8,
   },
-  heroMeta: {color: colors.textMuted, fontSize: 13, marginTop: 12},
-  heroBtns: {flexDirection: 'row', gap: 10, marginTop: 22},
+  heroMeta: {color: colors.heroInk, opacity: 0.8, fontSize: 13, marginTop: 8},
+  heroBtns: {flexDirection: 'row', gap: 10, marginTop: 18},
   btnGhost: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 14,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
+    backgroundColor: '#FFFFFF99',
   },
-  btnGhostText: {color: colors.text, fontSize: 14, fontWeight: '700'},
+  btnGhostText: {color: colors.heroInk, fontSize: 14, fontWeight: '700'},
   btnSolid: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.heroInk,
   },
   btnSolidText: {color: colors.onPrimary, fontSize: 14, fontWeight: '800'},
   search: {
@@ -539,11 +650,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   quickBtnText: {color: colors.onPrimary, fontWeight: '800'},
+  micBtn: {backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border},
+  micText: {color: colors.text},
   previewRow: {flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8},
   previewChip: {
     color: colors.text,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: colors.hairline,
     fontSize: 12,
     fontWeight: '600',
     paddingHorizontal: 10,
@@ -561,8 +674,8 @@ const styles = StyleSheet.create({
     paddingTop: 26,
     paddingBottom: 6,
   },
-  sectionTitle: {color: '#6E6E6E', fontSize: 11, fontWeight: '800', letterSpacing: 2},
-  sectionCount: {color: '#6E6E6E', fontSize: 12, fontWeight: '700'},
+  sectionTitle: {color: colors.faint, fontSize: 11, fontWeight: '800', letterSpacing: 2},
+  sectionCount: {color: colors.faint, fontSize: 12, fontWeight: '700'},
   emptyState: {alignItems: 'center', paddingTop: 60, paddingHorizontal: 32},
   emptyStateText: {color: colors.text, fontSize: 17, fontWeight: '700'},
   emptyStateSubtext: {color: colors.textMuted, fontSize: 13, marginTop: 4, textAlign: 'center'},
@@ -580,16 +693,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: '#2E2E2E',
+    borderColor: colors.border,
   },
   fabSecondaryText: {color: colors.text, fontWeight: '700', fontSize: 14},
   fab: {
     width: 58,
     height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.primary,
+    borderRadius: 21,
+    backgroundColor: colors.accent,
+    ...shadow,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fabIcon: {color: colors.onPrimary, fontSize: 30, fontWeight: '700', lineHeight: 32},
+  fabIcon: {color: colors.text, fontSize: 30, fontWeight: '700', lineHeight: 32},
 });

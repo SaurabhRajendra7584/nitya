@@ -21,6 +21,8 @@ export interface Task {
   recurrence: Recurrence;
   alertStyle: AlertStyle; // 'alarm' = persistent, loud, until dismissed
   pinned: number; // 0 | 1 (SQLite has no boolean)
+  estimateMinutes: number | null; // how long the task should take
+  waitingOn: string | null; // set when blocked on someone else ("Rahul's reply")
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -37,6 +39,19 @@ export interface TaskInput {
   recurrence: Recurrence;
   alertStyle: AlertStyle;
   pinned: number;
+  estimateMinutes?: number | null;
+  waitingOn?: string | null;
+}
+
+export interface Habit {
+  id: number;
+  name: string;
+  createdAt: string;
+}
+
+export interface HabitLog {
+  habitId: number;
+  day: string; // YYYY-MM-DD (local)
 }
 
 export interface Subtask {
@@ -96,8 +111,12 @@ export interface JournalInput {
 export type RootStackParamList = {
   Home: undefined;
   Journal: undefined;
-  JournalEntry: {entryId?: number; date?: string; title?: string} | undefined;
+  JournalEntry: {entryId?: number; date?: string; title?: string; template?: string; sharedText?: string} | undefined;
   TaskForm: {taskId?: number; prefillTitle?: string} | undefined;
+  Habits: undefined;
+  Plan: undefined;
+  Review: undefined;
+  Backup: undefined;
   Categories: undefined;
   Timers: undefined;
   Profile: undefined;

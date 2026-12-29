@@ -63,7 +63,7 @@ export default function ActionSheet({visible, title, subtitle, actions, onClose}
 }
 
 const styles = StyleSheet.create({
-  backdrop: {flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end'},
+  backdrop: {flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end'},
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,

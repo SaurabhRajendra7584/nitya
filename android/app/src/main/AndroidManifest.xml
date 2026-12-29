@@ -8,8 +8,15 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
       android:name=".MainApplication"
@@ -37,6 +44,11 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="doit" />
         </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.SEND" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="text/plain" />
+        </intent-filter>
         <meta-data
             android:name="android.app.shortcuts"
             android:resource="@xml/shortcuts" />
@@ -52,6 +64,17 @@
       <service
         android:name=".WidgetActionService"
         android:exported="false" />
+      <!-- Quick Settings tile: one tap from the notification shade to add a task. -->
+      <service
+        android:name=".QuickAddTileService"
+        android:exported="true"
+        android:icon="@drawable/ic_tile_add"
+        android:label="Add task"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <intent-filter>
+            <action android:name="android.service.quicksettings.action.QS_TILE" />
+        </intent-filter>
+      </service>
       <receiver
         android:name=".TaskWidgetProvider"
         android:exported="true"

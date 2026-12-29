@@ -1,5 +1,7 @@
 import {open, type DB, type QueryResult} from '@op-engineering/op-sqlite';
 import type {
+  Habit,
+  HabitLog,
   Category,
   DayStat,
   JournalEntry,
@@ -71,6 +73,8 @@ export async function initDatabase(): Promise<void> {
     ['alertStyle', "TEXT NOT NULL DEFAULT 'notification'"],
     ['pinned', 'INTEGER NOT NULL DEFAULT 0'],
     ['completedAt', 'TEXT'],
+    ['estimateMinutes', 'INTEGER'],
+    ['waitingOn', 'TEXT'],
   ];
   for (const [name, def] of newTaskColumns) {
     if (!hasColumn(db, 'tasks', name)) {
@@ -128,6 +132,22 @@ export async function initDatabase(): Promise<void> {
       taskId INTEGER PRIMARY KEY,
       eventId TEXT NOT NULL,
       calendarId TEXT NOT NULL
+    );
+  `);
+
+  db.executeSync(`
+    CREATE TABLE IF NOT EXISTS habits (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+  `);
+  db.executeSync(`
+    CREATE TABLE IF NOT EXISTS habit_logs (
+      habitId INTEGER NOT NULL,
+      day TEXT NOT NULL,
+      PRIMARY KEY (habitId, day),
+      FOREIGN KEY (habitId) REFERENCES habits(id) ON DELETE CASCADE
     );
   `);
 
@@ -205,8 +225,8 @@ export async function createTask(input: TaskInput): Promise<number> {
   const db = getDb();
   const now = new Date().toISOString();
   const result = db.executeSync(
-    `INSERT INTO tasks (title, description, dueDate, reminderLeadMinutes, priority, status, categoryId, recurrence, alertStyle, pinned, completedAt, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    `INSERT INTO tasks (title, description, dueDate, reminderLeadMinutes, priority, status, categoryId, recurrence, alertStyle, pinned, estimateMinutes, waitingOn, completedAt, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [
       input.title,
       input.description,
@@ -218,6 +238,8 @@ export async function createTask(input: TaskInput): Promise<number> {
       input.recurrence,
       input.alertStyle,
       input.pinned,
+      input.estimateMinutes ?? null,
+      input.waitingOn ?? null,
       input.status === 'done' ? now : null,
       now,
       now,
@@ -231,7 +253,7 @@ export async function updateTask(id: number, input: TaskInput): Promise<void> {
   const now = new Date().toISOString();
   db.executeSync(
     `UPDATE tasks SET title = ?, description = ?, dueDate = ?, reminderLeadMinutes = ?, priority = ?, status = ?, categoryId = ?,
-       recurrence = ?, alertStyle = ?, pinned = ?,
+       recurrence = ?, alertStyle = ?, pinned = ?, estimateMinutes = ?, waitingOn = ?,
        completedAt = CASE WHEN ? = 'done' THEN COALESCE(completedAt, ?) ELSE NULL END,
        updatedAt = ?
      WHERE id = ?;`,
@@ -246,6 +268,8 @@ export async function updateTask(id: number, input: TaskInput): Promise<void> {
       input.recurrence,
       input.alertStyle,
       input.pinned,
+      input.estimateMinutes ?? null,
+      input.waitingOn ?? null,
       input.status,
       now,
       now,
@@ -573,6 +597,111 @@ export async function getJournalDays(): Promise<string[]> {
     'SELECT DISTINCT entryDate FROM journal_entries ORDER BY entryDate DESC;',
   );
   return rowsOf<{entryDate: string}>(result).map(r => r.entryDate);
+}
+
+// ---- Backup / restore ----
+
+/** Tables that make up a backup, parents before children. Timers and calendar links are device state. */
+const BACKUP_TABLES = ['categories', 'tasks', 'subtasks', 'journal_entries', 'habits', 'habit_logs'] as const;
+
+/** Settings that never leave the phone: the PIN and its salt. */
+const SECRET_SETTINGS = ['lockPinHash', 'lockSalt', 'lockPinLength', 'lockApp', 'lockScribe', 'lockBiometric'];
+
+export type BackupData = Record<string, Array<Record<string, unknown>>>;
+
+export async function dumpAll(): Promise<BackupData> {
+  const db = getDb();
+  const out: BackupData = {};
+  for (const table of BACKUP_TABLES) {
+    out[table] = rowsOf<Record<string, unknown>>(db.executeSync(`SELECT * FROM ${table};`));
+  }
+  out.app_settings = rowsOf<{key: string; value: string}>(
+    db.executeSync('SELECT key, value FROM app_settings;'),
+  ).filter(r => !SECRET_SETTINGS.includes(r.key));
+  return out;
+}
+
+/** Replaces the current data with a backup, all-or-nothing. */
+export async function restoreAll(data: BackupData): Promise<void> {
+  const db = getDb();
+  for (const table of [...BACKUP_TABLES, 'app_settings']) {
+    if (!Array.isArray(data[table])) {
+      throw new Error(`The backup is missing "${table}"`);
+    }
+  }
+  db.executeSync('BEGIN;');
+  try {
+    // Children first so foreign keys never block the delete.
+    for (const table of [...BACKUP_TABLES].reverse()) {
+      db.executeSync(`DELETE FROM ${table};`);
+    }
+    db.executeSync('DELETE FROM timers;');
+    db.executeSync('DELETE FROM calendar_links;');
+    for (const table of BACKUP_TABLES) {
+      for (const row of data[table]) {
+        const cols = Object.keys(row).filter(c => /^\w+$/.test(c));
+        if (cols.length === 0) {
+          continue;
+        }
+        db.executeSync(
+          `INSERT OR REPLACE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')});`,
+          cols.map(c => row[c] as string | number | null),
+        );
+      }
+    }
+    for (const row of data.app_settings) {
+      if (!SECRET_SETTINGS.includes(String(row.key))) {
+        db.executeSync(
+          `INSERT INTO app_settings (key, value) VALUES (?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
+          [String(row.key), row.value as string | null],
+        );
+      }
+    }
+    db.executeSync('COMMIT;');
+  } catch (err) {
+    db.executeSync('ROLLBACK;');
+    throw err;
+  }
+}
+
+// ---- Habits ----
+
+export async function getHabits(): Promise<Habit[]> {
+  const db = getDb();
+  return rowsOf<Habit>(db.executeSync('SELECT * FROM habits ORDER BY id ASC;'));
+}
+
+export async function createHabit(name: string): Promise<number> {
+  const db = getDb();
+  const result = db.executeSync('INSERT INTO habits (name, createdAt) VALUES (?, ?);', [
+    name,
+    new Date().toISOString(),
+  ]);
+  return result.insertId ?? 0;
+}
+
+export async function deleteHabit(id: number): Promise<void> {
+  const db = getDb();
+  db.executeSync('DELETE FROM habit_logs WHERE habitId = ?;', [id]);
+  db.executeSync('DELETE FROM habits WHERE id = ?;', [id]);
+}
+
+/** Every check-in on or after `sinceDay` (YYYY-MM-DD). */
+export async function getHabitLogs(sinceDay: string): Promise<HabitLog[]> {
+  const db = getDb();
+  return rowsOf<HabitLog>(
+    db.executeSync('SELECT habitId, day FROM habit_logs WHERE day >= ? ORDER BY day ASC;', [sinceDay]),
+  );
+}
+
+export async function setHabitDone(habitId: number, day: string, done: boolean): Promise<void> {
+  const db = getDb();
+  if (done) {
+    db.executeSync('INSERT OR IGNORE INTO habit_logs (habitId, day) VALUES (?, ?);', [habitId, day]);
+  } else {
+    db.executeSync('DELETE FROM habit_logs WHERE habitId = ? AND day = ?;', [habitId, day]);
+  }
 }
 
 // ---- Settings ----

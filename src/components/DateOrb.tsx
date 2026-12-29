@@ -10,13 +10,15 @@ import {
 } from 'react-native';
 import {dayDiff, sameDay, shiftDays, shiftMonths} from '../utils/dayView';
 import {localDayKey} from '../utils/journal';
-import {colors, radius} from '../utils/theme';
+import {colors, radius, shadow} from '../utils/theme';
 
 type Props = {
   selected: Date;
   today: Date;
   /** Open tasks per `YYYY-MM-DD`; shown as dots under each date. */
   counts: Map<string, number>;
+  /** Planned minutes per day; days over 8h get a heavy-day ring. */
+  minutes?: Map<string, number>;
   onSelect: (d: Date) => void;
   /** Title of a task being moved. While set, the rail stays open and a tapped date is picked. */
   moving?: string | null;
@@ -42,6 +44,7 @@ export default function DateOrb({
   selected,
   today,
   counts,
+  minutes,
   onSelect,
   moving,
   onPick,
@@ -172,7 +175,13 @@ export default function DateOrb({
             const day = shiftDays(selected, o);
             const dist = Math.abs(o);
             const center = o === 0;
-            const n = Math.min(counts.get(localDayKey(day)) ?? 0, 3);
+            const key = localDayKey(day);
+            const total = counts.get(key) ?? 0;
+            const n = Math.min(total, 3);
+            // Heatmap: busier days are brighter; heavy days (8h+ planned) get a ring.
+            const heat =
+              total >= 5 ? styles.heat3 : total >= 3 ? styles.heat2 : total >= 1 ? styles.heat1 : null;
+            const heavy = (minutes?.get(key) ?? 0) >= 8 * 60;
             const past = dayDiff(day, today) < 0;
             const start = Math.min(dist * 0.09, 0.45);
             const base = dist === 4 ? 0.55 : dist === 3 ? 0.82 : 1;
@@ -201,8 +210,10 @@ export default function DateOrb({
                   }}
                   style={[
                     styles.ball,
+                    !center && heat,
                     center && styles.ballCenter,
                     day.getDate() === 1 && !center && styles.ballMonthStart,
+                    heavy && !center && styles.ballHeavy,
                   ]}>
                   <Text
                     style={[
@@ -246,7 +257,7 @@ export default function DateOrb({
 
 const styles = StyleSheet.create({
   overlay: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center'},
-  scrim: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000000AA'},
+  scrim: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.scrim},
   row: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 8},
   chips: {marginRight: 10, alignItems: 'flex-end', gap: 8},
   monthChip: {
@@ -265,7 +276,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  moveLabel: {color: '#555555', fontSize: 10, fontWeight: '800', letterSpacing: 1.5},
+  moveLabel: {color: colors.faint, fontSize: 10, fontWeight: '800', letterSpacing: 1.5},
   moveTitle: {color: colors.onPrimary, fontSize: 14, fontWeight: '800', marginTop: 2},
   todayChip: {backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 7},
   todayText: {color: colors.onPrimary, fontSize: 11, fontWeight: '800', letterSpacing: 1},
@@ -278,7 +289,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  railOpen: {backgroundColor: colors.surface, borderColor: '#2E2E2E'},
+  railOpen: {backgroundColor: colors.surface, borderColor: colors.border, ...shadow},
   arrow: {height: 22, alignItems: 'center', justifyContent: 'center'},
   arrowText: {color: colors.textMuted, fontSize: 10, fontWeight: '800'},
   ball: {
@@ -290,15 +301,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceAlt,
   },
-  ballCenter: {width: 50, height: 50, borderRadius: 25, backgroundColor: colors.primary},
+  heat1: {backgroundColor: '#FBF1DD'},
+  heat2: {backgroundColor: '#FBE7C6'},
+  heat3: {backgroundColor: '#F6D79E'},
+  ballHeavy: {borderWidth: 1.5, borderColor: colors.accent, borderStyle: 'dashed'},
+  ballCenter: {width: 50, height: 50, borderRadius: 25, backgroundColor: colors.primary, ...shadow},
   ballMonthStart: {borderWidth: 1.5, borderColor: colors.primary},
-  ballNum: {color: '#D8D8D8', fontSize: 15, fontWeight: '800', lineHeight: 17},
+  ballNum: {color: colors.text, fontSize: 15, fontWeight: '800', lineHeight: 17},
   ballNumCenter: {color: colors.onPrimary, fontSize: 18, lineHeight: 20},
-  ballPast: {color: '#6A6A6A'},
-  ballDay: {color: '#9A9A9A', fontSize: 8.5, fontWeight: '700', letterSpacing: 0.6, marginTop: 1},
-  ballDayCenter: {color: '#333333'},
+  ballPast: {color: colors.faint},
+  ballDay: {color: colors.textMuted, fontSize: 8.5, fontWeight: '700', letterSpacing: 0.6, marginTop: 1},
+  ballDayCenter: {color: colors.faint},
   dots: {position: 'absolute', bottom: 3, flexDirection: 'row', gap: 2},
-  dot: {width: 3, height: 3, borderRadius: 2, backgroundColor: colors.primary},
+  dot: {width: 3, height: 3, borderRadius: 2, backgroundColor: colors.accent},
   dotCenter: {backgroundColor: colors.onPrimary},
-  dotPast: {backgroundColor: '#4A4A4A'},
+  dotPast: {backgroundColor: colors.hairline},
 });

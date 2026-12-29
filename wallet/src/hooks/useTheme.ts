@@ -6,7 +6,7 @@ export type ResolvedTheme = 'light' | 'dark'
 const STORAGE_KEY = 'expense-tracker:theme'
 const THEME_COLORS: Record<ResolvedTheme, string> = {
   dark: '#000000',
-  light: '#f4f6fa',
+  light: '#f6f4ef',
 }
 
 function readPreference(): ThemePreference {
@@ -20,7 +20,8 @@ function readPreference(): ThemePreference {
 }
 
 function systemTheme(): ResolvedTheme {
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+  // Nitya's look is Pastel Paper; "system" now means light unless a dark theme is picked explicitly.
+  return 'light'
 }
 
 function resolve(preference: ThemePreference): ResolvedTheme {

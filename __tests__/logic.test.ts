@@ -57,6 +57,8 @@ describe('buildSections', () => {
     recurrence: 'none',
     alertStyle: 'notification',
     pinned: 0,
+    estimateMinutes: null,
+    waitingOn: null,
     completedAt: null,
     createdAt: '',
     updatedAt: '',

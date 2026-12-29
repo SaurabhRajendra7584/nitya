@@ -144,9 +144,9 @@ class TaskWidgetProvider : AppWidgetProvider() {
 
     private fun priorityColor(p: String): Int =
         when (p) {
-          "high" -> Color.parseColor("#FFFFFF")
-          "medium" -> Color.parseColor("#A3A3A3")
-          else -> Color.parseColor("#5C5C5C")
+          "high" -> Color.parseColor("#E5484D")
+          "medium" -> Color.parseColor("#F2A65A")
+          else -> Color.parseColor("#8FA3B5")
         }
 
     // Recomputed on every redraw so "Today 6 PM" / "Overdue" never go stale between app opens.
@@ -249,7 +249,7 @@ class TaskWidgetProvider : AppWidgetProvider() {
           overflow && i == maxLines - 1 -> {
             val more = SpannableString("+${today.size - shown} more")
             more.setSpan(
-                ForegroundColorSpan(Color.parseColor("#8C8C8C")),
+                ForegroundColorSpan(Color.parseColor("#7B8794")),
                 0,
                 more.length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -318,7 +318,7 @@ class TaskWidgetProvider : AppWidgetProvider() {
           views.setTextViewText(
               ids[2], if (dueAt > 0L) dueLabel(dueAt, now) else item.optString("due"))
           views.setTextColor(
-              ids[2], if (overdue) Color.parseColor("#FFFFFF") else Color.parseColor("#8C8C8C"))
+              ids[2], if (overdue) Color.parseColor("#D64545") else Color.parseColor("#7B8794"))
           views.setInt(ids[3], "setBackgroundColor", priorityColor(item.optString("priority")))
           views.setOnClickPendingIntent(
               ids[0], openApp(context, "doit://task/${item.optInt("id")}", 10 + i))
