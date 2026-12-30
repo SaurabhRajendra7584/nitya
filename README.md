@@ -7,6 +7,8 @@ Tasks, habits, journal and expenses in one private, offline-first Android app.<b
 <b>React Native · TypeScript · Kotlin</b>
 </p>
 
+<p align="center"><a href="https://github.com/SaurabhRajendra7584/nitya/actions/workflows/ci.yml"><img src="https://github.com/SaurabhRajendra7584/nitya/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+
 ## Features
 
 **Plan the day**
@@ -26,9 +28,9 @@ Tasks, habits, journal and expenses in one private, offline-first Android app.<b
 
 **Private by design**
 
-- On-device SQLite storage
+- On-device storage: SQLite for tasks, habits and the journal, IndexedDB for the Wallet
 - PIN and fingerprint lock for the whole app or just the journal
-- Passphrase-encrypted backups (AES-GCM)
+- Passphrase-encrypted backups (AES-GCM) of tasks, notes, habits and settings. Wallet data is not part of this file
 
 **Fits into Android**
 
@@ -44,7 +46,7 @@ Tasks, habits, journal and expenses in one private, offline-first Android app.<b
 | Part | Technology |
 | --- | --- |
 | App | React Native, TypeScript, React Navigation |
-| Storage | SQLite (`op-sqlite`) |
+| Storage | SQLite (`op-sqlite`); IndexedDB (Dexie) in the Wallet |
 | Native modules | Kotlin: widget, app lock, encryption, speech and calendar |
 | Wallet | A separate web app in `wallet/`, bundled into the Android app |
 | Tests | Jest |
@@ -72,4 +74,8 @@ npm run android
 npm test
 npm run lint
 npx tsc --noEmit
+npm run wallet:lint
+npm --prefix wallet run build
 ```
+
+GitHub Actions runs these on every push to `main` and on pull requests. It does not build the Android app.

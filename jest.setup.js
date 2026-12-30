@@ -1,3 +1,4 @@
+/* eslint-env jest */
 /**
  * Jest mocks for native modules that have no implementation under Node.
  * Keeps the smoke test (rendering <App />) from crashing on require/boot.
