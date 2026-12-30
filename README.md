@@ -1,19 +1,43 @@
-<p align="center"><img src="assets/logo.svg" alt="Nitya logo" width="96"></p>
+<p align="center"><img src="assets/logo.svg" alt="Nitya logo" width="120"></p>
 
-# Nitya
+<h1 align="center">Nitya</h1>
 
-A private, offline-first Android app that brings tasks, habits, a journal and an expense tracker together. Built with React Native, TypeScript and native Kotlin modules.
+<p align="center">
+Tasks, habits, journal and expenses in one private, offline-first Android app.<br>
+<b>React Native · TypeScript · Kotlin</b>
+</p>
 
 ## Features
 
+**Plan the day**
+
 - **Quick add in English or Hinglish:** `Call mom tomorrow 6pm` and `Gym subah 7 baje` both become scheduled tasks. Voice input is supported.
-- **Tasks:** subtasks, repeats, reminders with Done and Snooze, alarm mode, time estimates and a plan-my-day view
-- **Home-screen widget:** see tasks and tick them off without opening the app
-- **Habits and stats:** streaks, statistics and a year in review
-- **Scribe journal:** rich text, images, moods, templates, and TXT, DOCX and PDF import and export
-- **Wallet:** a built-in expense tracker
-- **Privacy:** PIN and fingerprint lock, on-device SQLite storage, and encrypted backups (AES-GCM)
-- **Android integration:** calendar sync, share-to-app and a Quick Settings tile
+- **Tasks:** categories, priorities, subtasks, repeats and time estimates
+- **Plan my day:** go through overdue and today's tasks one at a time: done, keep today or move to tomorrow
+- **Date orb:** tap the date ball to jump between days or move a task to another day
+- **Reminders:** Done and Snooze actions, alarm mode and an optional morning summary
+- **Focus timers** linked to your tasks
+
+**Build habits and reflect**
+
+- **Habits and insights:** streaks, statistics and a shareable year in review
+- **Scribe journal:** rich text, images, moods, prompts, templates, and TXT, DOCX and PDF import and export
+- **Wallet:** a built-in expense tracker, with expenses logged straight from a task
+
+**Private by design**
+
+- On-device SQLite storage
+- PIN and fingerprint lock for the whole app or just the journal
+- Passphrase-encrypted backups (AES-GCM)
+
+**Fits into Android**
+
+- Home-screen widget to see and tick off tasks
+- Quick Settings tile, share-to-app and calendar sync
+
+## Design
+
+"Pastel Paper": a warm cream canvas, slate ink and soft pastel cards. The logo is a ring for the day with an orange ball orbiting it.
 
 ## Built with
 
